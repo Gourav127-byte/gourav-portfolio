@@ -33,24 +33,45 @@
 <body>
   <!-- Cinematic Makoto Shinkai Sky Opening Shot -->
   <div id="loader" class="loader">
-    <div class="loader-sky loader-sky-golden" aria-hidden="true"></div>
-    <div class="loader-sky loader-sky-twilight" aria-hidden="true"></div>
-    <canvas id="loader-canvas" class="loader-canvas" aria-hidden="true"></canvas>
-    <div class="loader-flare" aria-hidden="true"></div>
-    <div class="loader-flash" aria-hidden="true"></div>
-
-    <div class="loader-stage">
-      <svg class="loader-svg" viewBox="0 0 360 90" width="360" height="90" aria-hidden="true">
-        <path class="loader-thread" d="M 24 56 C 95 16, 138 78, 180 45 C 222 12, 265 74, 336 34" fill="none" stroke="#e94560" stroke-width="2.4" stroke-linecap="round" />
-        <circle class="loader-star-left" cx="24" cy="56" r="3" fill="#fda4af" />
-        <circle class="loader-star" cx="336" cy="34" r="4.2" fill="#ffd89b" />
-        <circle class="loader-star-ring" cx="180" cy="45" r="18" fill="none" stroke="rgba(255,216,155,0.5)" stroke-width="1.2" />
-      </svg>
-      <div class="loader-brand">GM<span class="brand-dot">.</span></div>
-      <p class="loader-text">Every Layer, <em>One Thread.</em></p>
-      <p class="loader-sub">Gourav Motwani · Portfolio</p>
+    <!-- Click-to-Enter Gate (unlocks Web Audio chime + full 5-scene montage) -->
+    <div id="loader-gate" class="loader-gate">
+      <div class="gate-ring" aria-hidden="true"></div>
+      <div class="gate-brand">GM<span class="brand-dot">.</span></div>
+      <p class="gate-tagline">Every Layer, <em>One Thread.</em></p>
+      <button id="loader-enter" class="cta-btn primary-btn gate-enter-btn" type="button">
+        <span>Enter Experience</span>
+        <span aria-hidden="true">✦</span>
+      </button>
+      <button id="loader-skip" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
     </div>
-    <button id="loader-skip" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
+
+    <!-- 5-Scene Shinkai Sky Montage (plays on Enter) -->
+    <div id="loader-montage" class="loader-montage" hidden>
+      <div class="montage-cut montage-cut-1" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-2" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-3" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-4" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-5" aria-hidden="true"></div>
+      <canvas id="loader-canvas" class="loader-canvas" aria-hidden="true"></canvas>
+      <div class="loader-shockwave" aria-hidden="true"></div>
+      <div class="loader-flare" aria-hidden="true">
+        <span class="flare-beam flare-h"></span>
+        <span class="flare-beam flare-v"></span>
+      </div>
+      <div class="loader-flash" aria-hidden="true"></div>
+
+      <div class="loader-stage">
+        <svg class="loader-svg" viewBox="0 0 360 90" width="360" height="90" aria-hidden="true">
+          <path class="loader-thread" d="M 24 56 C 95 16, 138 78, 180 45 C 222 12, 265 74, 336 34" fill="none" stroke="#e94560" stroke-width="2.4" stroke-linecap="round" />
+          <circle class="loader-star-left" cx="24" cy="56" r="3" fill="#fda4af" />
+          <circle class="loader-star" cx="336" cy="34" r="4.2" fill="#ffd89b" />
+        </svg>
+        <div class="loader-brand">GM<span class="brand-dot">.</span></div>
+        <p class="loader-text">Every Layer, <em>One Thread.</em></p>
+        <p class="loader-sub">Gourav Motwani · Portfolio</p>
+      </div>
+      <button id="loader-skip-playing" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
+    </div>
   </div>
 
   <!-- Soft Glowing Cursor Trail Canvas -->

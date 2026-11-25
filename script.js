@@ -169,32 +169,97 @@ function safeUrl(url) {
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ==========================================================================
-   1. Cinematic Shinkai Meteor Shower & Opening Curtain
+   1. Click-to-Enter + Web Audio Shinkai Chime + 5-Scene Sky Montage
    ========================================================================== */
+function playShinkaiChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.22, ctx.currentTime);
+    master.connect(ctx.destination);
+
+    // Warm Dmaj9 piano-bell arpeggio + subtle shimmer swell
+    const notes = [
+      { freq: 293.66, time: 0.0, dur: 2.6 },   // D4
+      { freq: 440.0, time: 0.28, dur: 2.4 },   // A4
+      { freq: 554.37, time: 0.56, dur: 2.2 },  // C#5
+      { freq: 659.25, time: 0.86, dur: 2.2 },  // E5
+      { freq: 739.99, time: 1.28, dur: 2.6 },  // F#5 (hits on shockwave cut!)
+      { freq: 880.0, time: 2.3, dur: 2.4 },    // A5 (hits on golden-hour flare!)
+      { freq: 1174.66, time: 4.2, dur: 2.4 },  // D6 (title drop!)
+    ];
+
+    notes.forEach(({ freq, time, dur }) => {
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + time;
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 2, start);
+
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.setValueAtTime(0.08, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.32, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(master);
+
+      osc.start(start);
+      overtone.start(start);
+      osc.stop(start + dur + 0.05);
+      overtone.stop(start + dur + 0.05);
+    });
+  } catch {
+    // AudioContext blocked or unavailable — silent fallback
+  }
+}
+
 function initOpeningCurtain() {
   const loader = document.getElementById("loader");
+  const gate = document.getElementById("loader-gate");
+  const montage = document.getElementById("loader-montage");
+  const enterBtn = document.getElementById("loader-enter");
   const canvas = document.getElementById("loader-canvas");
-  const skipBtn = document.getElementById("loader-skip");
+  const skipBtns = [
+    document.getElementById("loader-skip"),
+    document.getElementById("loader-skip-playing"),
+  ];
   if (!loader) return;
 
   let dismissed = false;
+  let started = false;
   let rafId = null;
+  let finishTimer = null;
 
   const dismiss = () => {
     if (dismissed) return;
     dismissed = true;
     if (rafId) cancelAnimationFrame(rafId);
+    if (finishTimer) clearTimeout(finishTimer);
     loader.classList.add("hidden");
     loader.setAttribute("aria-hidden", "true");
   };
 
-  if (canvas && !prefersReducedMotion) {
+  if (prefersReducedMotion) {
+    window.addEventListener("load", () => setTimeout(dismiss, 100));
+    return;
+  }
+
+  function startMeteorCanvas() {
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
 
     const palette = [
       { core: "#ffffff", glow: "#60a5fa", tail: "rgba(59, 130, 246, 0)" },
@@ -202,22 +267,22 @@ function initOpeningCurtain() {
       { core: "#fefce8", glow: "#fbbf24", tail: "rgba(251, 191, 36, 0)" },
     ];
 
-    const meteors = Array.from({ length: 16 }, (_, i) => {
+    const meteors = Array.from({ length: 24 }, (_, i) => {
       const p = palette[i % palette.length];
       const isHeroComet = i === 0;
       return {
-        x: Math.random() * canvas.width * 1.1 - canvas.width * 0.1,
+        x: Math.random() * canvas.width * 1.15 - canvas.width * 0.1,
         y: -Math.random() * canvas.height * 0.6 - 40,
-        vx: isHeroComet ? 5.2 : (Math.random() * 2.2 + 2.4),
-        vy: isHeroComet ? 8.8 : (Math.random() * 4.5 + 6.5),
-        len: isHeroComet ? 280 : Math.random() * 140 + 110,
-        width: isHeroComet ? 5.5 : Math.random() * 2.5 + 1.6,
-        delay: isHeroComet ? 0 : i * 70,
+        vx: isHeroComet ? 5.6 : Math.random() * 2.5 + 2.5,
+        vy: isHeroComet ? 9.5 : Math.random() * 5 + 7,
+        len: isHeroComet ? 320 : Math.random() * 160 + 110,
+        width: isHeroComet ? 6 : Math.random() * 2.8 + 1.6,
+        delay: isHeroComet ? 0 : i * 50,
         color: p,
       };
     });
 
-    const sparks = Array.from({ length: 55 }, () => ({
+    const sparks = Array.from({ length: 65 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 1.6 + 0.5,
@@ -231,18 +296,19 @@ function initOpeningCurtain() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (const s of sparks) {
-        const a = 0.25 + 0.65 * Math.abs(Math.sin(s.phase + elapsed * 0.0025));
+        const a = 0.25 + 0.65 * Math.abs(Math.sin(s.phase + elapsed * 0.0028));
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(2)})`;
         ctx.fill();
       }
 
+      // Scene 1-3 meteors, plus sharp horizontal-diagonal comet slice in Scene 3 (2.3s-3.5s)
       for (const m of meteors) {
-        if (elapsed < m.delay) continue;
+        if (elapsed < m.delay || elapsed > 3800) continue;
         m.x += m.vx;
         m.y += m.vy;
-        if (m.y - m.len > canvas.height + 80 && elapsed < 2600) {
+        if (m.y - m.len > canvas.height + 80 && elapsed < 2400) {
           m.x = Math.random() * canvas.width * 0.9;
           m.y = -60;
         }
@@ -272,19 +338,48 @@ function initOpeningCurtain() {
         ctx.restore();
       }
 
+      if (elapsed >= 2300 && elapsed <= 3500) {
+        const t = (elapsed - 2300) / 1200;
+        const cx = canvas.width * (0.1 + t * 0.88);
+        const cy = canvas.height * (0.22 + t * 0.14);
+        ctx.save();
+        const sliceGrad = ctx.createLinearGradient(cx - 260, cy - 42, cx, cy);
+        sliceGrad.addColorStop(0, "rgba(255,255,255,0)");
+        sliceGrad.addColorStop(0.7, "rgba(253,230,138,0.85)");
+        sliceGrad.addColorStop(1, "#ffffff");
+        ctx.strokeStyle = sliceGrad;
+        ctx.lineWidth = 4;
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = "#fde68a";
+        ctx.beginPath();
+        ctx.moveTo(cx - 260, cy - 42);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       rafId = requestAnimationFrame(render);
     };
     rafId = requestAnimationFrame(render);
   }
 
-  skipBtn?.addEventListener("click", dismiss);
+  function startExperience() {
+    if (started || dismissed) return;
+    started = true;
+    if (gate) gate.hidden = true;
+    if (montage) montage.hidden = false;
+    playShinkaiChime();
+    startMeteorCanvas();
+    finishTimer = setTimeout(dismiss, 5900);
+  }
+
+  enterBtn?.addEventListener("click", startExperience);
+  skipBtns.forEach((btn) => btn?.addEventListener("click", dismiss));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !dismissed) dismiss();
-  });
-
-  const delay = prefersReducedMotion ? 100 : 4600;
-  window.addEventListener("load", () => {
-    setTimeout(dismiss, delay);
+    else if (e.key === "Enter" && !started && !dismissed && document.activeElement === document.body) {
+      startExperience();
+    }
   });
 }
 
