@@ -169,27 +169,120 @@ function safeUrl(url) {
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ==========================================================================
-   1. Cinematic Opening Curtain
+   1. Cinematic Shinkai Meteor Shower & Opening Curtain
    ========================================================================== */
 function initOpeningCurtain() {
   const loader = document.getElementById("loader");
+  const canvas = document.getElementById("loader-canvas");
   const skipBtn = document.getElementById("loader-skip");
   if (!loader) return;
 
   let dismissed = false;
+  let rafId = null;
+
   const dismiss = () => {
     if (dismissed) return;
     dismissed = true;
+    if (rafId) cancelAnimationFrame(rafId);
     loader.classList.add("hidden");
     loader.setAttribute("aria-hidden", "true");
   };
+
+  if (canvas && !prefersReducedMotion) {
+    const ctx = canvas.getContext("2d");
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+
+    const palette = [
+      { core: "#ffffff", glow: "#60a5fa", tail: "rgba(59, 130, 246, 0)" },
+      { core: "#fff7ed", glow: "#fb7185", tail: "rgba(233, 69, 96, 0)" },
+      { core: "#fefce8", glow: "#fbbf24", tail: "rgba(251, 191, 36, 0)" },
+    ];
+
+    const meteors = Array.from({ length: 16 }, (_, i) => {
+      const p = palette[i % palette.length];
+      const isHeroComet = i === 0;
+      return {
+        x: Math.random() * canvas.width * 1.1 - canvas.width * 0.1,
+        y: -Math.random() * canvas.height * 0.6 - 40,
+        vx: isHeroComet ? 5.2 : (Math.random() * 2.2 + 2.4),
+        vy: isHeroComet ? 8.8 : (Math.random() * 4.5 + 6.5),
+        len: isHeroComet ? 280 : Math.random() * 140 + 110,
+        width: isHeroComet ? 5.5 : Math.random() * 2.5 + 1.6,
+        delay: isHeroComet ? 0 : i * 70,
+        color: p,
+      };
+    });
+
+    const sparks = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.6 + 0.5,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    const start = performance.now();
+    const render = (now) => {
+      if (dismissed) return;
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const s of sparks) {
+        const a = 0.25 + 0.65 * Math.abs(Math.sin(s.phase + elapsed * 0.0025));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(2)})`;
+        ctx.fill();
+      }
+
+      for (const m of meteors) {
+        if (elapsed < m.delay) continue;
+        m.x += m.vx;
+        m.y += m.vy;
+        if (m.y - m.len > canvas.height + 80 && elapsed < 2600) {
+          m.x = Math.random() * canvas.width * 0.9;
+          m.y = -60;
+        }
+        const mag = Math.hypot(m.vx, m.vy) || 1;
+        const tx = m.x - (m.vx / mag) * m.len;
+        const ty = m.y - (m.vy / mag) * m.len;
+        const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
+        grad.addColorStop(0, m.color.tail);
+        grad.addColorStop(0.65, m.color.glow);
+        grad.addColorStop(1, m.color.core);
+
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = m.width;
+        ctx.lineCap = "round";
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = m.color.glow;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(m.x, m.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.width * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+    rafId = requestAnimationFrame(render);
+  }
 
   skipBtn?.addEventListener("click", dismiss);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !dismissed) dismiss();
   });
 
-  const delay = prefersReducedMotion ? 100 : 4400;
+  const delay = prefersReducedMotion ? 100 : 4600;
   window.addEventListener("load", () => {
     setTimeout(dismiss, delay);
   });
