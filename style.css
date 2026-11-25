@@ -131,7 +131,7 @@ a {
   box-shadow: 0 0 28px rgba(233, 69, 96, 0.45);
 }
 
-/* 5-Scene Sky Montage */
+/* 8-Second Anime Opening Video */
 .loader-montage {
   position: relative;
   width: 100%;
@@ -139,125 +139,24 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #040612;
 }
 
-.montage-cut {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.montage-cut-1 {
-  background: radial-gradient(circle at 50% 35%, #0e1a40 0%, #040614 75%);
-  animation: cut1 1.45s 0s ease forwards;
-}
-
-.montage-cut-2 {
-  background-image: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.55) 0%, rgba(15, 23, 52, 0.35) 60%),
-    url("assets/skills.webp");
-  filter: saturate(1.35) contrast(1.1);
-  animation: cut2 1.15s 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.montage-cut-3 {
-  background-image: linear-gradient(180deg, rgba(16, 20, 48, 0.12) 0%, rgba(251, 146, 60, 0.28) 100%),
-    url("assets/projects.webp");
-  filter: saturate(1.32) contrast(1.08);
-  animation: cut3 1.25s 2.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.montage-cut-4 {
-  background-image: linear-gradient(180deg, rgba(30, 27, 75, 0.18) 0%, rgba(233, 69, 96, 0.24) 100%),
-    url("assets/contact.webp");
-  filter: saturate(1.25);
-  animation: cut4 1.15s 3.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.montage-cut-5 {
-  background-image: linear-gradient(180deg, rgba(5, 8, 22, 0.32) 0%, rgba(15, 23, 52, 0.55) 100%),
-    url("assets/hero.webp");
-  filter: saturate(1.15);
-  animation: cut5 2.0s 4.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.loader-canvas {
+.loader-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
-  pointer-events: none;
+  object-fit: cover;
+  z-index: 1;
 }
 
-.loader-shockwave {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  border: 3px solid rgba(125, 211, 252, 0.9);
-  box-shadow: 0 0 60px rgba(56, 189, 248, 0.85), inset 0 0 40px rgba(255, 255, 255, 0.7);
-  transform: translate(-50%, -50%) scale(0.1);
-  opacity: 0;
-  z-index: 3;
-  pointer-events: none;
-  animation: shockwaveExpand 1.05s 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.loader-flare {
-  position: absolute;
-  top: 30%;
-  left: 65%;
-  width: 440px;
-  height: 440px;
-  transform: translate(-50%, -50%) scale(0.4);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(253, 224, 71, 0.6) 10%,
-    rgba(251, 113, 133, 0.28) 28%,
-    rgba(56, 189, 248, 0.16) 48%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
-  opacity: 0;
-  z-index: 3;
-  pointer-events: none;
-  animation: shinkaiFlare 1.4s 2.3s ease forwards;
-}
-
-.flare-beam {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
-}
-
-.flare-h {
-  width: 520px;
-  height: 2px;
-}
-
-.flare-v {
-  width: 2px;
-  height: 360px;
-  background: linear-gradient(180deg, transparent, rgba(255, 232, 185, 0.85), transparent);
-}
-
-.loader-flash {
+.loader-video-vignette {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  background: radial-gradient(circle at 52% 45%, rgba(255, 255, 255, 0.95), rgba(147, 197, 253, 0.45), transparent 72%);
-  opacity: 0;
+  z-index: 2;
+  background: radial-gradient(circle at center, rgba(4, 6, 18, 0.08) 35%, rgba(4, 6, 18, 0.58) 100%);
   pointer-events: none;
-  animation: impactFlash 0.7s 1.28s ease-out forwards;
 }
 
 .loader-stage {
@@ -268,7 +167,7 @@ a {
   align-items: center;
   text-align: center;
   padding: 0 1.5rem;
-  text-shadow: 0 8px 30px rgba(4, 6, 18, 0.85);
+  text-shadow: 0 8px 30px rgba(4, 6, 18, 0.9);
 }
 
 .loader-svg {
@@ -280,17 +179,17 @@ a {
 .loader-thread {
   stroke-dasharray: 420;
   stroke-dashoffset: 420;
-  animation: drawThread 1.2s 4.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: drawThread 1.2s 6.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .loader-star-left {
   opacity: 0;
-  animation: popStar 0.35s 4.25s ease forwards;
+  animation: popStar 0.35s 6.1s ease forwards;
 }
 
 .loader-star {
   opacity: 0;
-  animation: popStar 0.4s 5.25s ease forwards;
+  animation: popStar 0.4s 7.1s ease forwards;
 }
 
 .loader-brand {
@@ -301,7 +200,7 @@ a {
   color: #ffffff;
   opacity: 0;
   transform: translateY(14px);
-  animation: fadeUpLoader 0.65s 4.4s ease forwards;
+  animation: fadeUpLoader 0.65s 6.25s ease forwards;
 }
 
 .loader-text {
@@ -312,7 +211,7 @@ a {
   letter-spacing: 0.05em;
   opacity: 0;
   transform: translateY(12px);
-  animation: fadeUpLoader 0.65s 4.7s ease forwards;
+  animation: fadeUpLoader 0.65s 6.55s ease forwards;
 }
 
 .loader-text em {
@@ -326,7 +225,7 @@ a {
   text-transform: uppercase;
   color: var(--text-muted);
   opacity: 0;
-  animation: fadeUpLoader 0.6s 4.95s ease forwards;
+  animation: fadeUpLoader 0.6s 6.85s ease forwards;
 }
 
 .loader-skip {
@@ -354,56 +253,6 @@ a {
 @keyframes gatePulse {
   0%, 100% { transform: scale(0.96); opacity: 0.65; }
   50% { transform: scale(1.06); opacity: 1; }
-}
-
-@keyframes cut1 {
-  0% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes cut2 {
-  0% { opacity: 0; transform: scale(1.25); }
-  18% { opacity: 1; transform: scale(1.12); }
-  85% { opacity: 0.95; transform: scale(1.03); }
-  100% { opacity: 0; transform: scale(1); }
-}
-
-@keyframes cut3 {
-  0% { opacity: 0; transform: scale(1.22); }
-  18% { opacity: 1; transform: scale(1.12); }
-  85% { opacity: 0.95; transform: scale(1.03); }
-  100% { opacity: 0; transform: scale(1); }
-}
-
-@keyframes cut4 {
-  0% { opacity: 0; transform: scale(1.18); }
-  20% { opacity: 1; transform: scale(1.09); }
-  85% { opacity: 0.95; transform: scale(1.02); }
-  100% { opacity: 0; transform: scale(1); }
-}
-
-@keyframes cut5 {
-  0% { opacity: 0; transform: scale(1.14); }
-  25% { opacity: 1; transform: scale(1.05); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes shockwaveExpand {
-  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(7.5); }
-}
-
-@keyframes shinkaiFlare {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
-}
-
-@keyframes impactFlash {
-  0% { opacity: 0; }
-  22% { opacity: 0.95; }
-  100% { opacity: 0; }
 }
 
 @keyframes drawThread {
@@ -2150,10 +1999,6 @@ a {
     scroll-behavior: auto;
   }
   .gate-ring,
-  .montage-cut,
-  .loader-shockwave,
-  .loader-flare,
-  .loader-flash,
   .loader-thread,
   .loader-star-left,
   .loader-star,
