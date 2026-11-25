@@ -181,6 +181,7 @@ function initOpeningCurtain() {
     if (dismissed) return;
     dismissed = true;
     loader.classList.add("hidden");
+    loader.setAttribute("aria-hidden", "true");
   };
 
   skipBtn?.addEventListener("click", dismiss);
