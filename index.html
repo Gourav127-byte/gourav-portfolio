@@ -31,13 +31,50 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Loading Screen with Drawing Thread Animation -->
+  <!-- Cinematic Makoto Shinkai Sky Opening Shot -->
   <div id="loader" class="loader" aria-hidden="true">
-    <svg class="loader-svg" viewBox="0 0 220 60" width="220" height="60">
-      <path class="loader-thread" d="M 10 35 C 55 5, 105 55, 150 25 C 175 8, 195 32, 210 28" fill="none" stroke="#e94560" stroke-width="2.2" stroke-linecap="round" />
-      <circle class="loader-star" cx="210" cy="28" r="3.5" fill="#ffd89b" />
+    <div class="loader-sky" aria-hidden="true"></div>
+    <div class="loader-sunbeam" aria-hidden="true"></div>
+    <div class="loader-aurora" aria-hidden="true"></div>
+
+    <!-- Full-Sky Split Comet Arc -->
+    <svg class="loader-sky-comet" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="shinkai-comet-main" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#93c5fd" stop-opacity="0" />
+          <stop offset="55%" stop-color="#fde68a" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+        </linearGradient>
+        <linearGradient id="shinkai-comet-split" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#fda4af" stop-opacity="0" />
+          <stop offset="65%" stop-color="#e94560" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#ffd89b" stop-opacity="0.98" />
+        </linearGradient>
+        <radialGradient id="shinkai-core-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="35%" stop-color="#fde68a" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#e94560" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <path class="shinkai-trail-main" d="M 110 290 Q 620 90 1185 178" fill="none" stroke="url(#shinkai-comet-main)" stroke-width="5.5" stroke-linecap="round" />
+      <path class="shinkai-trail-split" d="M 240 274 Q 680 124 1142 222" fill="none" stroke="url(#shinkai-comet-split)" stroke-width="2.2" stroke-linecap="round" />
+      <circle class="shinkai-head-halo" cx="1185" cy="178" r="34" fill="url(#shinkai-core-glow)" />
+      <circle class="shinkai-head-dot" cx="1185" cy="178" r="5" fill="#ffffff" />
+      <circle class="shinkai-split-dot" cx="1142" cy="222" r="2.8" fill="#fda4af" />
     </svg>
-    <p class="loader-text">Weaving the thread…</p>
+
+    <div class="loader-stage">
+      <svg class="loader-svg" viewBox="0 0 360 90" width="360" height="90">
+        <path class="loader-thread" d="M 24 56 C 95 16, 138 78, 180 45 C 222 12, 265 74, 336 34" fill="none" stroke="#e94560" stroke-width="2.4" stroke-linecap="round" />
+        <circle class="loader-star-left" cx="24" cy="56" r="3" fill="#fda4af" />
+        <circle class="loader-star" cx="336" cy="34" r="4.2" fill="#ffd89b" />
+        <circle class="loader-star-ring" cx="180" cy="45" r="18" fill="none" stroke="rgba(255,216,155,0.5)" stroke-width="1.2" />
+      </svg>
+      <div class="loader-brand">GM<span class="brand-dot">.</span></div>
+      <p class="loader-text">Every Layer, <em>One Thread.</em></p>
+      <p class="loader-sub">Gourav Motwani · Portfolio</p>
+    </div>
+    <button id="loader-skip" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
   </div>
 
   <!-- Soft Glowing Cursor Trail Canvas -->

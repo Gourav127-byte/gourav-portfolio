@@ -50,7 +50,7 @@ a {
   border-radius: 4px;
 }
 
-/* ---------- Loading Screen ---------- */
+/* ---------- Cinematic Makoto Shinkai Sky Opening Shot ---------- */
 .loader {
   position: fixed;
   inset: 0;
@@ -60,33 +60,201 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  transition: opacity 0.65s ease, visibility 0.65s ease;
+  overflow: hidden;
+  transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 1.15s ease;
 }
 
 .loader.hidden {
   opacity: 0;
+  transform: scale(1.03);
   visibility: hidden;
   pointer-events: none;
 }
 
+.loader-sky {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+      180deg,
+      rgba(6, 10, 28, 0.42) 0%,
+      rgba(16, 19, 46, 0.28) 45%,
+      rgba(120, 44, 88, 0.28) 82%,
+      rgba(255, 196, 145, 0.22) 100%
+    ),
+    url("assets/hero.webp");
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.16);
+  filter: saturate(1.18) brightness(0.92);
+  animation: shinkaiSkyDrift 5.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.loader-sunbeam {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse at 74% 26%,
+    rgba(255, 232, 185, 0.26) 0%,
+    rgba(253, 164, 175, 0.14) 28%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: sunbeamGlow 3.6s 0.3s ease forwards;
+  pointer-events: none;
+}
+
+.loader-aurora {
+  position: absolute;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(233, 69, 96, 0.16) 0%, rgba(255, 216, 155, 0.1) 45%, transparent 72%);
+  filter: blur(36px);
+  animation: auroraPulse 3.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.loader-sky-comet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.shinkai-trail-main {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: drawThread 2.6s 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.shinkai-trail-split {
+  stroke-dasharray: 1050;
+  stroke-dashoffset: 1050;
+  animation: drawThread 2.8s 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.shinkai-head-halo,
+.shinkai-head-dot {
+  opacity: 0;
+  animation: popStar 0.7s 2.2s ease forwards;
+}
+
+.shinkai-split-dot {
+  opacity: 0;
+  animation: popStar 0.7s 2.6s ease forwards;
+}
+
+.loader-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1.5rem;
+  text-shadow: 0 8px 30px rgba(4, 6, 18, 0.75);
+}
+
+.loader-svg {
+  max-width: 90vw;
+  height: auto;
+  margin-bottom: 0.35rem;
+}
+
 .loader-thread {
-  stroke-dasharray: 260;
-  stroke-dashoffset: 260;
-  animation: drawThread 1.2s ease forwards;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: drawThread 2s 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-star-left {
+  opacity: 0;
+  animation: popStar 0.5s 0.9s ease forwards;
 }
 
 .loader-star {
   opacity: 0;
-  animation: popStar 0.4s 1s ease forwards;
+  animation: popStar 0.55s 2.55s ease forwards;
+}
+
+.loader-star-ring {
+  opacity: 0;
+  transform-origin: 180px 45px;
+  animation: ringExpand 1.4s 1.6s ease forwards;
+}
+
+.loader-brand {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: fadeUpLoader 1s 1.15s ease forwards;
 }
 
 .loader-text {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.15rem;
-  color: var(--text-muted);
+  font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+  color: var(--text-primary);
   letter-spacing: 0.05em;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeUpLoader 1s 1.65s ease forwards;
+}
+
+.loader-text em {
+  color: var(--accent-gold);
+}
+
+.loader-sub {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+  animation: fadeUpLoader 0.9s 2.15s ease forwards;
+}
+
+.loader-skip {
+  position: absolute;
+  z-index: 3;
+  bottom: 1.8rem;
+  right: 1.8rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 14, 32, 0.55);
+  backdrop-filter: blur(8px);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.loader-skip:hover {
+  color: #ffffff;
+  border-color: var(--accent-gold);
+}
+
+@keyframes shinkaiSkyDrift {
+  from { transform: scale(1.18) translateY(1.5%); }
+  to { transform: scale(1) translateY(0); }
+}
+
+@keyframes sunbeamGlow {
+  0% { opacity: 0; transform: scale(0.95); }
+  60% { opacity: 0.95; transform: scale(1.03); }
+  100% { opacity: 0.75; transform: scale(1); }
 }
 
 @keyframes drawThread {
@@ -95,6 +263,24 @@ a {
 
 @keyframes popStar {
   to { opacity: 1; }
+}
+
+@keyframes ringExpand {
+  0% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 0.9; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes fadeUpLoader {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auroraPulse {
+  from { transform: scale(0.95); opacity: 0.75; }
+  to { transform: scale(1.08); opacity: 1; }
 }
 
 /* ---------- Cursor Trail Canvas ---------- */
@@ -1825,8 +2011,21 @@ a {
   html {
     scroll-behavior: auto;
   }
+  .loader-sky,
+  .loader-sunbeam,
+  .shinkai-trail-main,
+  .shinkai-trail-split,
+  .shinkai-head-halo,
+  .shinkai-head-dot,
+  .shinkai-split-dot,
   .loader-thread,
+  .loader-star-left,
   .loader-star,
+  .loader-star-ring,
+  .loader-brand,
+  .loader-text,
+  .loader-sub,
+  .loader-aurora,
   .comet-trail-path,
   .comet-red-spark,
   .cloud-1,

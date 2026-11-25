@@ -169,15 +169,32 @@ function safeUrl(url) {
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ==========================================================================
-   1. Loading Screen
+   1. Cinematic Opening Curtain
    ========================================================================== */
-window.addEventListener("load", () => {
+function initOpeningCurtain() {
   const loader = document.getElementById("loader");
-  const delay = prefersReducedMotion ? 100 : 1150;
-  setTimeout(() => {
-    loader?.classList.add("hidden");
-  }, delay);
-});
+  const skipBtn = document.getElementById("loader-skip");
+  if (!loader) return;
+
+  let dismissed = false;
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    loader.classList.add("hidden");
+  };
+
+  skipBtn?.addEventListener("click", dismiss);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !dismissed) dismiss();
+  });
+
+  const delay = prefersReducedMotion ? 100 : 4400;
+  window.addEventListener("load", () => {
+    setTimeout(dismiss, delay);
+  });
+}
+
+initOpeningCurtain();
 
 /* ==========================================================================
    2. Render Projects Grid, Filter Chips & Accessible Detail Modal
