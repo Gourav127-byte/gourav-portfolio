@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060918" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com http://127.0.0.1:8000 http://localhost:8000; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Gourav Motwani — Every Layer, One Thread</title>
   <meta name="description" content="Portfolio of Gourav Motwani — B.Tech Computer Science student & builder creating backend APIs, on-device AI systems, and developer tools." />
   <meta name="author" content="Gourav Motwani" />
@@ -500,6 +501,10 @@
             <span>Message</span>
             <textarea name="message" id="contact-message" rows="3" required minlength="10" maxlength="2000" placeholder="Write a message…"></textarea>
           </label>
+          <div class="hp-field" aria-hidden="true">
+            <label for="contact-website">Website</label>
+            <input type="text" name="website" id="contact-website" tabindex="-1" autocomplete="off" />
+          </div>
           <div class="form-actions">
             <button type="submit" class="cta-btn primary-btn">Send Message</button>
             <span id="contact-status" class="contact-status" role="status" aria-live="polite"></span>

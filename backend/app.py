@@ -1,6 +1,8 @@
 import os
 import re
 import sqlite3
+import time
+from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -17,6 +19,36 @@ ALLOWED_ORIGINS = [
     for origin in os.getenv("ALLOWED_ORIGINS", DEFAULT_ORIGINS).split(",")
     if origin.strip()
 ]
+MAX_BODY_BYTES = 16 * 1024
+RATE_LIMIT_MAX_REQUESTS = int(os.getenv("RATE_LIMIT_MAX_REQUESTS", "5"))
+RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+_rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+
+
+def reset_rate_limiter() -> None:
+    """Clear in-memory rate limit buckets (primarily for isolated testing)."""
+    _rate_buckets.clear()
+
+
+def check_rate_limit(client_ip: str) -> None:
+    """Enforce a sliding-window per-IP rate limit on contact submissions."""
+    now = time.monotonic()
+    cutoff = now - RATE_LIMIT_WINDOW_SECONDS
+    bucket = _rate_buckets[client_ip]
+    while bucket and bucket[0] <= cutoff:
+        bucket.popleft()
+    if len(bucket) >= RATE_LIMIT_MAX_REQUESTS:
+        retry_after = max(1, int(RATE_LIMIT_WINDOW_SECONDS - (now - bucket[0])) + 1)
+        raise HTTPException(
+            status_code=429,
+            detail="Too many requests. Please wait a minute before trying again.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    if len(_rate_buckets) > 2048:
+        stale_ips = [ip for ip, dq in _rate_buckets.items() if not dq or dq[-1] <= cutoff]
+        for ip in stale_ips:
+            del _rate_buckets[ip]
+    bucket.append(now)
 
 SPAM_PATTERNS = [
     r"\bfree\s+bitcoin\b",
@@ -58,6 +90,7 @@ class ContactRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     email: str = Field(..., min_length=5, max_length=120)
     message: str = Field(..., min_length=10, max_length=2000)
+    website: str = Field("", max_length=120)
 
     @field_validator("email")
     @classmethod
@@ -91,8 +124,15 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def add_security_headers(request: Request, call_next) -> Response:
-    """Attach standard baseline HTTP security headers to all responses."""
+async def add_security_headers_and_limits(request: Request, call_next) -> Response:
+    """Reject oversized payloads and attach baseline HTTP security headers."""
+    if request.method in {"POST", "PUT", "PATCH"}:
+        content_length = request.headers.get("content-length")
+        if content_length and content_length.isdigit() and int(content_length) > MAX_BODY_BYTES:
+            return Response(status_code=413, content="Request body too large.")
+        body = await request.body()
+        if len(body) > MAX_BODY_BYTES:
+            return Response(status_code=413, content="Request body too large.")
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -106,7 +146,13 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/contact", status_code=201)
-def submit_contact(payload: ContactRequest) -> dict[str, object]:
+def submit_contact(payload: ContactRequest, request: Request) -> dict[str, object]:
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(client_ip)
+
+    if payload.website.strip():
+        raise HTTPException(status_code=400, detail="Automated submission rejected.")
+
     if is_spam(payload.message):
         raise HTTPException(status_code=400, detail="Message flagged as spam.")
 
@@ -114,7 +160,7 @@ def submit_contact(payload: ContactRequest) -> dict[str, object]:
     init_db(db_path)
     created_at = datetime.now(timezone.utc).isoformat()
 
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(db_path, timeout=5.0) as conn:
         cur = conn.execute(
             "INSERT INTO contacts (name, email, message, created_at) VALUES (?, ?, ?, ?)",
             (payload.name, payload.email, payload.message, created_at),

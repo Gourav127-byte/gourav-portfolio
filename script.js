@@ -872,6 +872,7 @@ function initContactForm() {
     const name = document.getElementById("contact-name")?.value.trim() || "";
     const email = document.getElementById("contact-email")?.value.trim() || "";
     const message = document.getElementById("contact-message")?.value.trim() || "";
+    const website = document.getElementById("contact-website")?.value.trim() || "";
 
     if (name.length < 2 || !email.includes("@") || message.length < 10) {
       statusEl.textContent = "Please enter a valid name, email, and message (min 10 chars).";
@@ -883,7 +884,7 @@ function initContactForm() {
       const res = await fetch(`${apiBase}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name, email, message, website }),
       });
 
       if (res.ok) {
