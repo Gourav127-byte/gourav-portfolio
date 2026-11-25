@@ -1,4 +1,12 @@
 /* ==========================================================================
+   Backend API Configuration
+   Set to the deployed FastAPI URL when live; empty string falls back to
+   showing the direct email address.
+   Note: CSP connect-src in index.html must include the backend URL once deployed.
+   ========================================================================== */
+const API_BASE = "";
+
+/* ==========================================================================
    Project Data (Single Array at Top)
    ========================================================================== */
 const PROJECTS = [
@@ -80,7 +88,7 @@ const PROJECTS = [
       evidence:
         "Verified against an automated pytest suite covering removed fields, nullability changes, and type mutations.",
       decisions:
-        "Used deterministic rule-based diffing instead of an LLM so CI checks stay fast, explainable, and 100% reproducible across runs.",
+        "Used deterministic rule-based diffing instead of an LLM so CI checks stay fast, explainable, and consistent across runs.",
       limitations:
         "Focuses on structural JSON/REST schema compatibility; semantic behavior changes inside endpoint logic still require integration tests.",
     },
@@ -93,7 +101,7 @@ const PROJECTS = [
     category: "Web & Tools",
     repoSlug: null,
     description:
-      "AI-integrated social platform with dynamic feeds, smart replies, and automated contextual captioning.",
+      "AI-integrated social platform with media carousels and Gemini-powered captions.",
     details: {
       problem:
         "Building an interactive social feed requires keeping UI state, media carousels, and backend API responses responsive.",
@@ -101,14 +109,14 @@ const PROJECTS = [
         "React UI + Carousels",
         "Express.js REST API",
         "Gemini API Integration",
-        "Smart Replies & Captions",
+        "Gemini Captions",
       ],
       built:
-        "A React frontend and Express.js backend with media carousels, modal views, and Gemini API integration for smart replies and automated image captioning.",
+        "A React frontend and Express.js backend with media carousels and Gemini API integration for contextual image captioning.",
       evidence:
         "Verified locally across interactive feed, carousel, and Express API routes during development.",
       decisions:
-        "Separated AI caption/reply endpoints behind Express middleware so API keys stay server-side and UI rendering does not block on AI calls.",
+        "Separated Gemini caption endpoints behind Express middleware so API keys stay server-side and UI rendering does not block on AI calls.",
       limitations:
         "Built as a learning prototype; production deployment would need rate limiting, auth hardening, and persistent cloud media storage.",
     },
@@ -169,9 +177,9 @@ function safeUrl(url) {
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ==========================================================================
-   1. Click-to-Enter + 8-Second Site-Matched Shinkai Montage & Piano Chime
+   1. Click-to-Enter + 8-Second Site-Matched Twilight Montage & Piano Chime
    ========================================================================== */
-function playShinkaiChime() {
+function playIntroChime() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -180,7 +188,7 @@ function playShinkaiChime() {
     master.gain.setValueAtTime(0.24, ctx.currentTime);
     master.connect(ctx.destination);
 
-    // 8-second Makoto Shinkai-style emotional piano-bell melody synced to all 6 scene cuts
+    // 8-second emotional piano-bell melody synced to all 6 scene cuts
     const notes = [
       { freq: 293.66, time: 0.0, dur: 2.2 },   // D4 - Orbit meteors
       { freq: 440.0, time: 0.45, dur: 2.0 },   // A4
@@ -404,7 +412,7 @@ function initOpeningCurtain() {
     started = true;
     if (gate) gate.hidden = true;
     if (montage) montage.hidden = false;
-    playShinkaiChime();
+    playIntroChime();
     startMontageCanvas();
     finishTimer = setTimeout(dismiss, 8000);
   }
@@ -1104,11 +1112,6 @@ function initContactForm() {
   const statusEl = document.getElementById("contact-status");
   if (!form || !statusEl) return;
 
-  const apiBase =
-    window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-      ? "http://127.0.0.1:8000"
-      : "";
-
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("contact-name")?.value.trim() || "";
@@ -1121,9 +1124,14 @@ function initContactForm() {
       return;
     }
 
+    if (!API_BASE) {
+      statusEl.textContent = "Backend offline — please email gouravmotwani961@gmail.com directly.";
+      return;
+    }
+
     statusEl.textContent = "Sending…";
     try {
-      const res = await fetch(`${apiBase}/api/contact`, {
+      const res = await fetch(`${API_BASE}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, message, website }),
@@ -1143,7 +1151,7 @@ function initContactForm() {
 }
 
 /* ==========================================================================
-   8C. Grounded "Ask My Portfolio" Assistant (Zero-Hallucination Retrieval)
+   8C. Grounded "Ask My Portfolio" Assistant
    ========================================================================== */
 function initPortfolioAssistant() {
   const fab = document.getElementById("assistant-fab");
@@ -1164,7 +1172,7 @@ function initPortfolioAssistant() {
     })),
     {
       source: "About & Education",
-      keywords: "about education college svvv dhar indore btech cgpa tutor math science 25%",
+      keywords: "about education college svvv dhar live location dhar madhya pradesh btech cgpa tutor math science 25%",
       answer:
         "Gourav Motwani is a B.Tech CS student at SVVV (2024–2028) from Dhar, Madhya Pradesh. He also tutors Mathematics and Science, helping students improve results by 25%.",
     },
@@ -1481,7 +1489,7 @@ function initInteractiveTerminal() {
     skills: () =>
       "Languages: Python, C++, Java, JavaScript, SQL\nBackend & DB: FastAPI, Node.js, Express.js, DuckDB, ChromaDB, MySQL, MongoDB, SQLite\nTools: Docker, Git",
     whoami: () =>
-      "user: gourav-motwani\nrole: CS Undergraduate & Builder\nlocation: Indore / Dhar, India\ngithub: github.com/Gourav127-byte",
+      "user: gourav-motwani\nrole: CS Undergraduate & Builder\nlocation: Dhar, Madhya Pradesh\ngithub: github.com/Gourav127-byte",
     lab: () => {
       close();
       document.getElementById("lab")?.scrollIntoView();

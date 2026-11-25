@@ -50,7 +50,7 @@ a {
   border-radius: 4px;
 }
 
-/* ---------- Cinematic Makoto Shinkai Sky Opening Shot ---------- */
+/* ---------- Cinematic Twilight Sky Opening Shot ---------- */
 .loader {
   position: fixed;
   inset: 0;
@@ -131,7 +131,7 @@ a {
   box-shadow: 0 0 28px rgba(233, 69, 96, 0.45);
 }
 
-/* 8-Second Site-Matched Shinkai Montage */
+/* 8-Second Site-Matched Twilight Montage */
 .loader-montage {
   position: relative;
   width: 100%;
@@ -242,7 +242,7 @@ a {
   opacity: 0;
   z-index: 3;
   pointer-events: none;
-  animation: shinkaiFlare 1.45s 4.5s ease forwards;
+  animation: twilightFlare 1.45s 4.5s ease forwards;
 }
 
 .flare-beam {
@@ -415,7 +415,7 @@ a {
   100% { opacity: 0; transform: translate(-50%, -50%) scale(8); }
 }
 
-@keyframes shinkaiFlare {
+@keyframes twilightFlare {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
   30% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
