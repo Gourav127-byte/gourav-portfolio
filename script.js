@@ -1,0 +1,1368 @@
+/* ==========================================================================
+   Project Data (Single Array at Top)
+   ========================================================================== */
+const PROJECTS = [
+  {
+    title: "Operation Abhedya-Chakra",
+    category: "Systems & Backend",
+    repoSlug: "cidhackathon-art/Void-Hack",
+    description:
+      "Forensic engine querying 2M+ banking transactions with DuckDB, checking LLM claims against the database before creating a report.",
+    details: {
+      problem:
+        "Investigating large financial transaction logs is slow, and LLM summaries can invent account numbers or amounts if not checked against real records.",
+      architecture: [
+        "Parquet / CSV Logs",
+        "DuckDB Vectorized Engine",
+        "Isolation Forest + Graph Trace",
+        "DB Claim Verifier",
+        "Audit Report",
+      ],
+      built:
+        "A Python and FastAPI backend using vectorized DuckDB queries to scan 2M+ transactions in under 165 ms, paired with a verification layer that checks LLM claims against database records before generating audit reports.",
+      evidence:
+        "Benchmarked locally on 2,000,000+ synthetic banking transaction rows via in-process DuckDB; claim verification cross-checks entity IDs and amounts against SQL results.",
+      decisions:
+        "Chose in-process DuckDB over a separate database server to avoid network serialization overhead on analytical queries, and kept final report numbers strictly derived from SQL rather than raw LLM output.",
+      limitations:
+        "Runs on a single-node local setup and assumes structured transaction schemas; distributed multi-node querying is not implemented yet.",
+    },
+    tech: ["Python", "FastAPI", "DuckDB", "Parquet", "Qwen2.5"],
+    github: "https://github.com/cidhackathon-art/Void-Hack",
+    gradient: "linear-gradient(135deg, rgba(30,27,75,0.45), rgba(190,18,60,0.45)), url('assets/projects.webp') center/cover",
+  },
+  {
+    title: "OmniRecall",
+    category: "AI & RAG",
+    repoSlug: "Gourav127-byte/OmniRecall",
+    description:
+      "Offline on-device RAG assistant with local ONNX embeddings and a small Qwen2.5 model; no data leaves the device.",
+    details: {
+      problem:
+        "Cloud-based AI assistants send personal notes and documents over the network, which does not work offline or for private files.",
+      architecture: [
+        "Local Docs",
+        "Dynamic-Pad ONNX Embedder",
+        "ChromaDB Vector Index",
+        "Qwen2.5-0.5B Local SLM",
+        "Cited Answer",
+      ],
+      built:
+        "An offline RAG assistant running local ONNX embeddings and a small Qwen2.5 model on CPU, reducing retrieval latency from 397 ms to 16.7 ms median on CPU with dynamic token padding.",
+      evidence:
+        "Measured on local CPU inference comparing fixed-length padding (397 ms) vs. dynamic token padding (16.7 ms median), with socket-level tests confirming zero outbound network egress.",
+      decisions:
+        "Replaced fixed-length padding with dynamic token padding for CPU inference and verified zero outbound network calls using socket-level checks.",
+      limitations:
+        "Small 0.5B quantized models have limited reasoning depth compared to large cloud models and rely on clean chunk retrieval.",
+    },
+    tech: ["Python", "ONNX Runtime", "ChromaDB", "HuggingFace", "Qwen2.5"],
+    github: "https://github.com/Gourav127-byte",
+    gradient: "linear-gradient(135deg, rgba(15,23,42,0.4), rgba(29,78,216,0.45)), url('assets/skills.webp') center/cover",
+  },
+  {
+    title: "ContractGuard",
+    category: "Systems & Backend",
+    repoSlug: "Gourav127-byte/contractguard",
+    description:
+      "Compares API schemas against fixed rules and marks changes SAFE or BREAKING before production deployment.",
+    details: {
+      problem:
+        "Small backend API updates can accidentally remove fields or change nullability and break client apps in production.",
+      architecture: [
+        "Old & New JSON Schemas",
+        "AST / Schema Parser",
+        "Deterministic Rule Engine",
+        "SAFE / BREAKING Verdict",
+      ],
+      built:
+        "A Python schema-diffing tool that compares old and new API schemas against deterministic rules, flags removed fields or type changes, and outputs SAFE or BREAKING verdicts with pytest coverage.",
+      evidence:
+        "Verified against an automated pytest suite covering removed fields, nullability changes, and type mutations.",
+      decisions:
+        "Used deterministic rule-based diffing instead of an LLM so CI checks stay fast, explainable, and 100% reproducible across runs.",
+      limitations:
+        "Focuses on structural JSON/REST schema compatibility; semantic behavior changes inside endpoint logic still require integration tests.",
+    },
+    tech: ["Python", "AST Diffing", "REST APIs", "JSON Schema", "Pytest"],
+    github: "https://github.com/Gourav127-byte/contractguard",
+    gradient: "linear-gradient(135deg, rgba(19,78,74,0.45), rgba(251,191,36,0.35)), url('assets/journey.webp') center/cover",
+  },
+  {
+    title: "Lumina",
+    category: "Web & Tools",
+    repoSlug: null,
+    description:
+      "AI-integrated social platform with dynamic feeds, smart replies, and automated contextual captioning.",
+    details: {
+      problem:
+        "Building an interactive social feed requires keeping UI state, media carousels, and backend API responses responsive.",
+      architecture: [
+        "React UI + Carousels",
+        "Express.js REST API",
+        "Gemini API Integration",
+        "Smart Replies & Captions",
+      ],
+      built:
+        "A React frontend and Express.js backend with media carousels, modal views, and Gemini API integration for smart replies and automated image captioning.",
+      evidence:
+        "Verified locally across interactive feed, carousel, and Express API routes during development.",
+      decisions:
+        "Separated AI caption/reply endpoints behind Express middleware so API keys stay server-side and UI rendering does not block on AI calls.",
+      limitations:
+        "Built as a learning prototype; production deployment would need rate limiting, auth hardening, and persistent cloud media storage.",
+    },
+    tech: ["React", "Node.js", "Express.js", "Gemini API", "CSS3"],
+    github: "https://github.com/Gourav127-byte",
+    gradient: "linear-gradient(135deg, rgba(59,7,100,0.45), rgba(219,39,119,0.45)), url('assets/about.webp') center/cover",
+  },
+  {
+    title: "LockIn",
+    category: "Web & Tools",
+    repoSlug: null,
+    description:
+      "Chrome Manifest V3 extension that blocks distracting feeds and protects focus while studying.",
+    details: {
+      problem:
+        "Short-form video feeds on YouTube easily distract students while watching study lectures.",
+      architecture: [
+        "Content Script (DOM Guard)",
+        "Background Service Worker",
+        "Chrome Storage & Alarms",
+        "Popup Controls",
+      ],
+      built:
+        "A Chrome Manifest V3 browser extension using background service workers, storage, alarms, and content scripts to hide distracting feeds during study sessions.",
+      evidence:
+        "Tested locally with Chrome Manifest V3 extension loading and unit tests inside the project tests directory.",
+      decisions:
+        "Used Manifest V3 service workers and lightweight CSS/DOM selectors at document_start to hide feeds before they flash on screen.",
+      limitations:
+        "Depends on YouTube DOM structure, so major YouTube layout updates may require updating the CSS/JS selectors.",
+    },
+    tech: ["JavaScript", "Manifest V3", "Service Workers", "DOM APIs"],
+    github: "https://github.com/Gourav127-byte",
+    gradient: "linear-gradient(135deg, rgba(30,41,59,0.45), rgba(124,58,237,0.45)), url('assets/hero.webp') center/cover",
+  },
+];
+
+/* ==========================================================================
+   Safe Rendering Helpers
+   ========================================================================== */
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeUrl(url) {
+  const s = String(url ?? "").trim();
+  return /^https?:\/\//i.test(s) ? escapeHtml(s) : "#";
+}
+
+/* ==========================================================================
+   Reduced Motion Preference
+   ========================================================================== */
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ==========================================================================
+   1. Loading Screen
+   ========================================================================== */
+window.addEventListener("load", () => {
+  const loader = document.getElementById("loader");
+  const delay = prefersReducedMotion ? 100 : 1150;
+  setTimeout(() => {
+    loader?.classList.add("hidden");
+  }, delay);
+});
+
+/* ==========================================================================
+   2. Render Projects Grid, Filter Chips & Accessible Detail Modal
+   ========================================================================== */
+function initProjectsSection() {
+  const grid = document.getElementById("projects-grid");
+  const filterGroup = document.getElementById("project-filters");
+  const modal = document.getElementById("project-modal");
+  const modalClose = document.getElementById("modal-close");
+  const modalCategory = document.getElementById("modal-category");
+  const modalTitle = document.getElementById("modal-title");
+  const modalProblem = document.getElementById("modal-problem");
+  const modalArch = document.getElementById("modal-arch");
+  const modalBuilt = document.getElementById("modal-built");
+  const modalEvidence = document.getElementById("modal-evidence");
+  const modalDecisions = document.getElementById("modal-decisions");
+  const modalLimitations = document.getElementById("modal-limitations");
+  const modalTech = document.getElementById("modal-tech");
+  const modalGithub = document.getElementById("modal-github");
+
+  if (!grid) return;
+
+  let activeFilter = "All";
+  let lastTriggerCard = null;
+
+  function openModal(projectIndex, triggerEl) {
+    const p = PROJECTS[projectIndex];
+    if (!p || !modal) return;
+    lastTriggerCard = triggerEl || null;
+
+    if (modalCategory) modalCategory.textContent = p.category;
+    if (modalTitle) modalTitle.textContent = p.title;
+    if (modalProblem) modalProblem.textContent = p.details.problem;
+    if (modalArch) {
+      modalArch.innerHTML = p.details.architecture
+        .map((step, i) =>
+          i < p.details.architecture.length - 1
+            ? `<span class="arch-node">${escapeHtml(step)}</span><span class="arch-arrow" aria-hidden="true">→</span>`
+            : `<span class="arch-node">${escapeHtml(step)}</span>`
+        )
+        .join("");
+    }
+    if (modalBuilt) modalBuilt.textContent = p.details.built;
+    if (modalEvidence) modalEvidence.textContent = p.details.evidence;
+    if (modalDecisions) modalDecisions.textContent = p.details.decisions;
+    if (modalLimitations) modalLimitations.textContent = p.details.limitations;
+    if (modalTech) {
+      modalTech.innerHTML = p.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("");
+    }
+    if (modalGithub) modalGithub.href = p.github;
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    modalClose?.focus();
+  }
+
+  function closeModal() {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastTriggerCard && typeof lastTriggerCard.focus === "function") {
+      lastTriggerCard.focus();
+    }
+    lastTriggerCard = null;
+  }
+
+  function trapFocus(e) {
+    if (!modal || modal.hidden || e.key !== "Tab") return;
+    const focusables = modal.querySelectorAll(
+      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  modalClose?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hidden) {
+      closeModal();
+    }
+    trapFocus(e);
+  });
+
+  function renderCards() {
+    const items = PROJECTS.map((p, idx) => ({ p, idx })).filter(
+      ({ p }) => activeFilter === "All" || p.category === activeFilter
+    );
+
+    grid.innerHTML = items
+      .map(
+        ({ p, idx }) => `
+      <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for ${escapeHtml(p.title)}" data-project-index="${idx}">
+        <div class="project-cover" style="background: ${p.gradient};"></div>
+        <div class="project-body">
+          <h3 class="project-title">${escapeHtml(p.title)}</h3>
+          <p class="project-desc">${escapeHtml(p.description)}</p>
+          ${p.liveMeta ? `<div class="live-meta-badge">GitHub Live · ★ ${Number(p.liveMeta.stars) || 0} · ${escapeHtml(p.liveMeta.language)} · ${escapeHtml(p.liveMeta.updated)}</div>` : ""}
+          <div class="project-tags">
+            ${p.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
+          </div>
+          <a href="${safeUrl(p.github)}" target="_blank" rel="noopener noreferrer" class="github-btn">
+            View on GitHub ↗
+          </a>
+        </div>
+      </article>
+    `
+      )
+      .join("");
+
+    grid.querySelectorAll(".project-card").forEach((card) => {
+      const idx = Number(card.dataset.projectIndex);
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a.github-btn")) return;
+        openModal(idx, card);
+      });
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && document.activeElement === card) {
+          e.preventDefault();
+          openModal(idx, card);
+        }
+      });
+
+      if (!prefersReducedMotion) {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(800px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      }
+    });
+  }
+
+  filterGroup?.querySelectorAll(".filter-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      activeFilter = chip.dataset.filter || "All";
+      filterGroup.querySelectorAll(".filter-chip").forEach((c) => {
+        const isActive = c === chip;
+        c.classList.toggle("active", isActive);
+        c.setAttribute("aria-pressed", String(isActive));
+      });
+      renderCards();
+    });
+  });
+
+  window.addEventListener("gm:projects-enriched", renderCards);
+  renderCards();
+}
+
+/* ==========================================================================
+   2B. Live GitHub Pulse (5-State Machine + Non-Destructive Project Mapping)
+   ========================================================================== */
+async function initGitHubPulse() {
+  const statusEl = document.getElementById("github-pulse-status");
+  const listEl = document.getElementById("github-repos-list");
+  if (!statusEl || !listEl) return;
+
+  const cacheKey = "gm_github_pulse_v2";
+  const cacheTtlMs = 10 * 60 * 1000;
+
+  function formatRelativeDate(iso) {
+    if (!iso) return "recently";
+    const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+    if (days === 0) return "updated today";
+    if (days === 1) return "updated 1d ago";
+    return `updated ${days}d ago`;
+  }
+
+  function mapReposToProjects(repos) {
+    if (!Array.isArray(repos)) return;
+    const bySlug = new Map(repos.map((r) => [String(r.full_name || "").toLowerCase(), r]));
+    let matched = false;
+    PROJECTS.forEach((p) => {
+      if (!p.repoSlug) return;
+      const repo = bySlug.get(p.repoSlug.toLowerCase());
+      if (repo) {
+        p.liveMeta = {
+          stars: repo.stargazers_count ?? 0,
+          language: repo.language || "Code",
+          updated: formatRelativeDate(repo.pushed_at),
+        };
+        matched = true;
+      }
+    });
+    if (matched) window.dispatchEvent(new CustomEvent("gm:projects-enriched"));
+  }
+
+  function setState(state, payload = {}) {
+    if (state === "loading") {
+      statusEl.textContent = "Fetching live repositories from GitHub…";
+      listEl.innerHTML = `<div class="github-repo-skeleton"></div><div class="github-repo-skeleton"></div><div class="github-repo-skeleton"></div>`;
+      return;
+    }
+
+    if (state === "empty") {
+      statusEl.textContent = "No public repositories found on GitHub.";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    if (state === "rate_limited") {
+      statusEl.textContent = "GitHub API rate limit reached — showing profile link.";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    if (state === "error") {
+      statusEl.textContent = "Offline or GitHub API unavailable — visit github.com/Gourav127-byte.";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    // ready
+    const { profile, repos, isCached } = payload;
+    const repoCount = typeof profile?.public_repos === "number" ? `${profile.public_repos} public repositories` : "Public repositories";
+    statusEl.textContent = `${repoCount} · ${isCached ? "Cached" : "Live"} from GitHub`;
+    mapReposToProjects(repos);
+    listEl.innerHTML = repos
+      .slice(0, 3)
+      .map(
+        (r) => `
+      <a class="github-repo-item" href="${safeUrl(r.html_url)}" target="_blank" rel="noopener noreferrer">
+        <div class="github-repo-name">${escapeHtml(r.name)}</div>
+        <div class="github-repo-meta">${escapeHtml(r.language || "Code")} · ★ ${Number(r.stargazers_count) || 0} · ${escapeHtml(formatRelativeDate(r.pushed_at))}</div>
+      </a>
+    `
+      )
+      .join("");
+  }
+
+  // Check valid cache first
+  let staleCache = null;
+  try {
+    const raw = sessionStorage.getItem(cacheKey);
+    if (raw) {
+      staleCache = JSON.parse(raw);
+      if (Date.now() - staleCache.ts < cacheTtlMs) {
+        setState("ready", { profile: staleCache.profile, repos: staleCache.repos, isCached: true });
+        return;
+      }
+    }
+  } catch {
+    staleCache = null;
+  }
+
+  setState("loading");
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const [userRes, reposRes] = await Promise.all([
+      fetch("https://api.github.com/users/Gourav127-byte", { signal: controller.signal }),
+      fetch("https://api.github.com/users/Gourav127-byte/repos?sort=updated&per_page=10", { signal: controller.signal }),
+    ]);
+    clearTimeout(timeoutId);
+
+    if (
+      userRes.status === 403 ||
+      userRes.status === 429 ||
+      reposRes.status === 403 ||
+      reposRes.status === 429 ||
+      userRes.headers.get("X-RateLimit-Remaining") === "0"
+    ) {
+      if (staleCache) setState("ready", { profile: staleCache.profile, repos: staleCache.repos, isCached: true });
+      else setState("rate_limited");
+      return;
+    }
+
+    if (!userRes.ok || !reposRes.ok) {
+      if (staleCache) setState("ready", { profile: staleCache.profile, repos: staleCache.repos, isCached: true });
+      else setState("error");
+      return;
+    }
+
+    const [profile, repos] = await Promise.all([userRes.json(), reposRes.json()]);
+    if (!Array.isArray(repos) || repos.length === 0) {
+      setState("empty");
+      return;
+    }
+
+    sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), profile, repos }));
+    setState("ready", { profile, repos, isCached: false });
+  } catch {
+    clearTimeout(timeoutId);
+    if (staleCache) setState("ready", { profile: staleCache.profile, repos: staleCache.repos, isCached: true });
+    else setState("error");
+  }
+}
+
+/* ==========================================================================
+   3. Scroll Experience: Sky Crossfade, Red Thread, Navbar & Progress
+   ========================================================================== */
+function initScrollExperience() {
+  const threadPath = document.getElementById("red-thread-path");
+  const navbar = document.getElementById("navbar");
+  const progressBar = document.getElementById("nav-progress-bar");
+  const skyLayers = document.querySelectorAll(".sky-layer");
+  const scenes = document.querySelectorAll(".scene");
+  const navLinks = document.querySelectorAll(".nav-links a");
+
+  let pathLength = 0;
+  if (threadPath) {
+    pathLength = threadPath.getTotalLength();
+    threadPath.style.strokeDasharray = `${pathLength}`;
+    threadPath.style.strokeDashoffset = `${pathLength}`;
+  }
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+
+    if (threadPath && pathLength > 0) {
+      threadPath.style.strokeDashoffset = `${pathLength * (1 - progress)}`;
+    }
+    if (progressBar) {
+      progressBar.style.width = `${(progress * 100).toFixed(1)}%`;
+    }
+
+    // Show navbar after passing 60% of hero
+    const heroHeight = scenes[0]?.offsetHeight || 600;
+    if (scrollTop > heroHeight * 0.6) {
+      navbar?.classList.add("visible");
+    } else {
+      navbar?.classList.remove("visible");
+    }
+
+    // Active scene detection for sky crossfade & nav highlight
+    const viewportMid = scrollTop + window.innerHeight * 0.45;
+    let activeIdx = 0;
+
+    // Force last scene when scrolled to bottom
+    if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 10) {
+      activeIdx = scenes.length - 1;
+    } else {
+      scenes.forEach((sec, idx) => {
+        if (viewportMid >= sec.offsetTop) {
+          activeIdx = idx;
+        }
+      });
+    }
+
+    const sceneIdx = Number(scenes[activeIdx]?.dataset.sceneIndex ?? activeIdx);
+    skyLayers.forEach((layer, idx) => {
+      layer.classList.toggle("active", idx === sceneIdx);
+    });
+
+    const activeId = scenes[activeIdx]?.id;
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("href") === `#${activeId}`);
+    });
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // Mobile nav toggle
+  const navToggle = document.getElementById("nav-toggle");
+  const navMenu = document.getElementById("nav-menu");
+  navToggle?.addEventListener("click", () => {
+    const isOpen = navMenu?.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+  });
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      navMenu?.classList.remove("open");
+      navToggle?.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
+/* ==========================================================================
+   4. IntersectionObserver for Fade-Up Reveal
+   ========================================================================== */
+function initRevealObserver() {
+  const reveals = document.querySelectorAll(".reveal");
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    reveals.forEach((el) => el.classList.add("in-view"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.14 }
+  );
+
+  reveals.forEach((el) => observer.observe(el));
+}
+
+/* ==========================================================================
+   5. Hero Starfield Canvas
+   ========================================================================== */
+function initHeroStarfield() {
+  const canvas = document.getElementById("hero-starfield");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let stars = [];
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    stars = Array.from({ length: 115 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.6 + 0.4,
+      a: Math.random() * 0.7 + 0.2,
+      speed: Math.random() * 0.015 + 0.005,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      if (!prefersReducedMotion) {
+        s.a += s.speed;
+      }
+      const alpha = 0.35 + 0.55 * Math.abs(Math.sin(s.a));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 244, 214, ${alpha.toFixed(2)})`;
+      ctx.fill();
+    }
+    if (!prefersReducedMotion) requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  draw();
+}
+
+/* ==========================================================================
+   6. Falling Cherry Blossom Petals Canvas (Scene 4: Journey)
+   ========================================================================== */
+function initPetalsCanvas() {
+  const canvas = document.getElementById("petals-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let petals = [];
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    petals = Array.from({ length: 32 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 6 + 4,
+      vx: Math.random() * 0.7 + 0.3,
+      vy: Math.random() * 1.0 + 0.6,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.03,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of petals) {
+      if (!prefersReducedMotion) {
+        p.x += p.vx + Math.sin(p.y * 0.01) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > canvas.height + 20) {
+          p.y = -15;
+          p.x = Math.random() * canvas.width;
+        }
+        if (p.x > canvas.width + 20) p.x = -15;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = "rgba(253, 164, 175, 0.78)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (!prefersReducedMotion) requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  draw();
+}
+
+/* ==========================================================================
+   7. Interactive Skills Constellation Canvas (Scene 5: Skills)
+   ========================================================================== */
+function initSkillsConstellation() {
+  const canvas = document.getElementById("skills-canvas");
+  const tooltip = document.getElementById("skill-tooltip");
+  const pillList = document.getElementById("skills-pill-list");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  const skills = [
+    { name: "Python", x: 0.22, y: 0.32, links: ["FastAPI", "DuckDB", "ChromaDB", "Git"] },
+    { name: "C++", x: 0.12, y: 0.58, links: ["Python", "Java"] },
+    { name: "Java", x: 0.20, y: 0.70, links: ["C++", "SQL", "MySQL"] },
+    { name: "JavaScript", x: 0.65, y: 0.25, links: ["Node.js", "Express.js", "Git"] },
+    { name: "SQL", x: 0.42, y: 0.64, links: ["DuckDB", "MySQL", "SQLite"] },
+    { name: "FastAPI", x: 0.36, y: 0.22, links: ["Python", "DuckDB", "Docker"] },
+    { name: "Node.js", x: 0.78, y: 0.38, links: ["JavaScript", "Express.js", "MongoDB"] },
+    { name: "Express.js", x: 0.78, y: 0.55, links: ["Node.js", "JavaScript", "MongoDB"] },
+    { name: "DuckDB", x: 0.38, y: 0.44, links: ["Python", "FastAPI", "SQL"] },
+    { name: "ChromaDB", x: 0.26, y: 0.48, links: ["Python", "SQLite"] },
+    { name: "MySQL", x: 0.52, y: 0.72, links: ["SQL", "Java"] },
+    { name: "MongoDB", x: 0.74, y: 0.68, links: ["Node.js", "Express.js"] },
+    { name: "SQLite", x: 0.32, y: 0.72, links: ["SQL", "ChromaDB"] },
+    { name: "Docker", x: 0.53, y: 0.20, links: ["FastAPI", "Git"] },
+    { name: "Git", x: 0.55, y: 0.45, links: ["Python", "JavaScript", "Docker"] },
+  ];
+
+  let hovered = null;
+
+  if (pillList) {
+    pillList.innerHTML = skills
+      .map((s) => `<li><button type="button" class="skill-pill" data-skill="${s.name}">${s.name}</button></li>`)
+      .join("");
+    pillList.querySelectorAll(".skill-pill").forEach((btn) => {
+      btn.addEventListener("mouseenter", () => setHovered(btn.dataset.skill));
+      btn.addEventListener("focus", () => setHovered(btn.dataset.skill));
+      btn.addEventListener("mouseleave", () => setHovered(null));
+      btn.addEventListener("blur", () => setHovered(null));
+    });
+  }
+
+  function setHovered(name) {
+    hovered = name ? skills.find((s) => s.name === name) : null;
+    if (tooltip) {
+      tooltip.textContent = hovered
+        ? `${hovered.name} · Connected to ${hovered.links.join(", ")}`
+        : "Hover a star to inspect";
+    }
+    pillList?.querySelectorAll(".skill-pill").forEach((btn) => {
+      btn.classList.toggle("active", Boolean(hovered && btn.dataset.skill === hovered.name));
+    });
+    draw();
+  }
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw edges
+    skills.forEach((s) => {
+      const x1 = s.x * canvas.width;
+      const y1 = s.y * canvas.height;
+      s.links.forEach((targetName) => {
+        const t = skills.find((k) => k.name === targetName);
+        if (!t) return;
+        const isHighlighted =
+          hovered && (hovered.name === s.name || hovered.name === t.name);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(t.x * canvas.width, t.y * canvas.height);
+        ctx.strokeStyle = isHighlighted
+          ? "rgba(255, 216, 155, 0.85)"
+          : "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = isHighlighted ? 1.8 : 1;
+        ctx.stroke();
+      });
+    });
+
+    // Draw stars
+    skills.forEach((s) => {
+      const x = s.x * canvas.width;
+      const y = s.y * canvas.height;
+      const isMain = hovered && hovered.name === s.name;
+      const isLinked = hovered && hovered.links.includes(s.name);
+      const radius = isMain ? 7 : isLinked ? 5.5 : 4;
+
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = isMain ? "#e94560" : isLinked ? "#ffd89b" : "#f8fafc";
+      ctx.shadowBlur = isMain || isLinked ? 16 : 6;
+      ctx.shadowColor = isMain ? "#e94560" : "#ffd89b";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.font = isMain ? "600 13px Inter, sans-serif" : "400 11.5px Inter, sans-serif";
+      ctx.fillStyle = isMain || isLinked ? "#ffffff" : "rgba(226, 232, 240, 0.78)";
+      const labelX = Math.min(x + 10, canvas.width - ctx.measureText(s.name).width - 6);
+      const labelY = Math.min(y + 4, canvas.height - 10);
+      ctx.fillText(s.name, labelX, labelY);
+    });
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const found = skills.find((s) => {
+      const dx = s.x * canvas.width - mx;
+      const dy = s.y * canvas.height - my;
+      return Math.hypot(dx, dy) < 22;
+    });
+    setHovered(found ? found.name : null);
+  });
+
+  canvas.addEventListener("mouseleave", () => setHovered(null));
+  window.addEventListener("resize", resize);
+  resize();
+}
+
+/* ==========================================================================
+   8. Soft Glowing Cursor Trail
+   ========================================================================== */
+function initCursorTrail() {
+  if (prefersReducedMotion) return;
+  const canvas = document.getElementById("cursor-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const points = [];
+  let rafId = null;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = points.length - 1; i >= 0; i--) {
+      const p = points[i];
+      p.life -= 0.06;
+      if (p.life <= 0) {
+        points.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6 * p.life, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 216, 155, ${(p.life * 0.38).toFixed(2)})`;
+      ctx.fill();
+    }
+    if (points.length > 0) {
+      rafId = requestAnimationFrame(render);
+    } else {
+      rafId = null;
+    }
+  }
+
+  window.addEventListener("mousemove", (e) => {
+    points.push({ x: e.clientX, y: e.clientY, life: 1 });
+    if (points.length > 18) points.shift();
+    if (!rafId) rafId = requestAnimationFrame(render);
+  });
+
+  window.addEventListener("resize", resize);
+  resize();
+}
+
+/* ==========================================================================
+   8B. Contact Form Submission (FastAPI Backend with Offline Fallback)
+   ========================================================================== */
+function initContactForm() {
+  const form = document.getElementById("contact-form");
+  const statusEl = document.getElementById("contact-status");
+  if (!form || !statusEl) return;
+
+  const apiBase =
+    window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+      ? "http://127.0.0.1:8000"
+      : "";
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("contact-name")?.value.trim() || "";
+    const email = document.getElementById("contact-email")?.value.trim() || "";
+    const message = document.getElementById("contact-message")?.value.trim() || "";
+
+    if (name.length < 2 || !email.includes("@") || message.length < 10) {
+      statusEl.textContent = "Please enter a valid name, email, and message (min 10 chars).";
+      return;
+    }
+
+    statusEl.textContent = "Sending…";
+    try {
+      const res = await fetch(`${apiBase}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      if (res.ok) {
+        statusEl.textContent = "Message received! Thank you for reaching out.";
+        form.reset();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        statusEl.textContent = err.detail || "Could not send message right now.";
+      }
+    } catch {
+      statusEl.textContent = "Backend offline — please email gouravmotwani961@gmail.com directly.";
+    }
+  });
+}
+
+/* ==========================================================================
+   8C. Grounded "Ask My Portfolio" Assistant (Zero-Hallucination Retrieval)
+   ========================================================================== */
+function initPortfolioAssistant() {
+  const fab = document.getElementById("assistant-fab");
+  const drawer = document.getElementById("assistant-drawer");
+  const closeBtn = document.getElementById("assistant-close");
+  const messagesEl = document.getElementById("assistant-messages");
+  const form = document.getElementById("assistant-form");
+  const input = document.getElementById("assistant-input");
+  const promptChips = document.querySelectorAll(".prompt-chip");
+
+  if (!fab || !drawer || !messagesEl || !form || !input) return;
+
+  const knowledgeBase = [
+    ...PROJECTS.map((p) => ({
+      source: `Project: ${p.title}`,
+      keywords: `${p.title} ${p.category} ${p.description} ${p.details.problem} ${p.details.built} ${p.tech.join(" ")}`.toLowerCase(),
+      answer: `${p.title} (${p.category}): ${p.details.built}`,
+    })),
+    {
+      source: "About & Education",
+      keywords: "about education college svvv dhar indore btech cgpa tutor math science 25%",
+      answer:
+        "Gourav Motwani is a B.Tech CS student at SVVV (2024–2028) from Dhar, Madhya Pradesh. He also tutors Mathematics and Science, helping students improve results by 25%.",
+    },
+    {
+      source: "Certifications & Hackathons",
+      keywords: "certifications hackathons void hacks team cid snapdragon ai lab micro1 nptel dbms deloitte forage nestgen",
+      answer:
+        "His verified certifications & hackathons include Void Hacks 8.0 (Team CID), Snapdragon AI Lab Build & Present Challenge 2026, micro1 Agentic Workflows Hackathon, NPTEL DBMS, and Deloitte Technology Job Simulation (Forage).",
+    },
+    {
+      source: "Skills & Tech Stack",
+      keywords: "skills languages python c++ java javascript sql fastapi nodejs express duckdb chromadb mysql mongodb sqlite docker git",
+      answer:
+        "His core stack includes Python, C++, Java, JavaScript, SQL, FastAPI, Node.js, Express.js, DuckDB, ChromaDB, MySQL, MongoDB, SQLite, Docker, and Git.",
+    },
+    {
+      source: "Contact & Links",
+      keywords: "contact email github linkedin resume hire",
+      answer:
+        "You can reach Gourav at gouravmotwani961@gmail.com, on GitHub (github.com/Gourav127-byte), or on LinkedIn (linkedin.com/in/gourav-motwani-77a95a245).",
+    },
+  ];
+
+  const stopWords = new Set([
+    "what", "are", "is", "the", "and", "or", "his", "her", "for", "you", "can",
+    "give", "more", "tell", "me", "about", "has", "have", "he", "she", "built",
+    "build", "with", "this", "that", "from", "into", "detail", "details", "does", "did",
+  ]);
+
+  let lastEntry = null;
+
+  function retrieveAnswer(query) {
+    const rawTokens = query
+      .toLowerCase()
+      .replace(/[^a-z0-9+.\s-]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 2 && !stopWords.has(w));
+
+    if (rawTokens.length === 0 && lastEntry && /detail|more|explain/i.test(query)) {
+      return { text: lastEntry.answer, source: lastEntry.source };
+    }
+
+    let best = null;
+    let bestScore = 0;
+
+    for (const entry of knowledgeBase) {
+      const words = new Set(entry.keywords.replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/));
+      const titleWords = new Set(entry.source.toLowerCase().replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/));
+      let score = 0;
+      for (const t of rawTokens) {
+        if (titleWords.has(t)) score += 3;
+        else if (words.has(t)) score += 1;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = entry;
+      }
+    }
+
+    if (!best || bestScore === 0) {
+      return {
+        text: "I don't have verified information about that in Gourav's portfolio. You can email him directly at gouravmotwani961@gmail.com.",
+        source: "Strict Grounding Policy",
+      };
+    }
+
+    lastEntry = best;
+    return { text: best.answer, source: best.source };
+  }
+
+  function appendMsg(text, who, source = "") {
+    const div = document.createElement("div");
+    div.className = `assistant-msg ${who}`;
+    div.textContent = text;
+    if (source) {
+      const cite = document.createElement("span");
+      cite.className = "assistant-cite";
+      cite.textContent = `Source: ${source}`;
+      div.appendChild(cite);
+    }
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function toggleDrawer(open) {
+    drawer.hidden = !open;
+    fab.setAttribute("aria-expanded", String(open));
+    if (open) input.focus();
+  }
+
+  fab.addEventListener("click", () => toggleDrawer(drawer.hidden));
+  closeBtn?.addEventListener("click", () => {
+    toggleDrawer(false);
+    fab.focus();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !drawer.hidden) {
+      toggleDrawer(false);
+      fab.focus();
+    }
+  });
+
+  function handleQuestion(q) {
+    const clean = q.trim();
+    if (!clean) return;
+    appendMsg(clean, "user");
+    const res = retrieveAnswer(clean);
+    appendMsg(res.text, "bot", res.source);
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = input.value;
+    input.value = "";
+    handleQuestion(q);
+  });
+
+  promptChips.forEach((chip) => {
+    chip.addEventListener("click", () => handleQuestion(chip.dataset.q || ""));
+  });
+}
+
+/* ==========================================================================
+   8D. Command Palette (Ctrl + K / Cmd + K)
+   ========================================================================== */
+function initCommandPalette() {
+  const backdrop = document.getElementById("cmd-palette");
+  const input = document.getElementById("cmd-input");
+  const listEl = document.getElementById("cmd-list");
+  const closeBtn = document.getElementById("cmd-close");
+  const triggerBtn = document.getElementById("cmd-trigger");
+  if (!backdrop || !input || !listEl) return;
+
+  const commands = [
+    { label: "Go to Hero", tag: "Scene", action: () => document.getElementById("hero")?.scrollIntoView() },
+    { label: "Go to About", tag: "Scene", action: () => document.getElementById("about")?.scrollIntoView() },
+    { label: "Go to Projects", tag: "Scene", action: () => document.getElementById("projects")?.scrollIntoView() },
+    { label: "Go to Journey", tag: "Scene", action: () => document.getElementById("journey")?.scrollIntoView() },
+    { label: "Go to Engineering Lab", tag: "Scene", action: () => document.getElementById("lab")?.scrollIntoView() },
+    { label: "Go to Skills Constellation", tag: "Scene", action: () => document.getElementById("skills")?.scrollIntoView() },
+    { label: "Go to Contact", tag: "Scene", action: () => document.getElementById("contact")?.scrollIntoView() },
+    ...["sorting", "bsearch", "cpu", "cache"].map((tab) => ({
+      label: `Lab: Open ${tab === "bsearch" ? "Binary Search" : tab === "cpu" ? "CPU Scheduling" : tab === "cache" ? "LRU Cache" : "Sorting"}`,
+      tag: "Lab",
+      action: () => {
+        document.getElementById("lab")?.scrollIntoView();
+        document.querySelector(`.lab-tab[data-lab-tab="${tab}"]`)?.click();
+      },
+    })),
+    ...PROJECTS.map((p, idx) => ({
+      label: `Project: ${p.title}`,
+      tag: p.category,
+      action: () => {
+        document.getElementById("projects")?.scrollIntoView();
+        document.querySelector(`.project-card[data-project-index="${idx}"]`)?.click();
+      },
+    })),
+    {
+      label: "Open Interactive Terminal",
+      tag: "Tool",
+      action: () => document.getElementById("term-trigger")?.click(),
+    },
+    {
+      label: "Open Ask Portfolio Assistant",
+      tag: "AI",
+      action: () => document.getElementById("assistant-fab")?.click(),
+    },
+    {
+      label: "Open GitHub Profile",
+      tag: "Link",
+      action: () => window.open("https://github.com/Gourav127-byte", "_blank", "noopener,noreferrer"),
+    },
+    {
+      label: "Open LinkedIn Profile",
+      tag: "Link",
+      action: () => window.open("https://linkedin.com/in/gourav-motwani-77a95a245", "_blank", "noopener,noreferrer"),
+    },
+    {
+      label: "Email Gourav (gouravmotwani961@gmail.com)",
+      tag: "Contact",
+      action: () => {
+        window.location.href = "mailto:gouravmotwani961@gmail.com";
+      },
+    },
+  ];
+
+  let filtered = [...commands];
+  let selectedIdx = 0;
+  let lastFocused = null;
+
+  function render() {
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<li class="cmd-item"><span>No matching commands</span></li>`;
+      return;
+    }
+    listEl.innerHTML = filtered
+      .map(
+        (c, i) => `
+      <li class="cmd-item ${i === selectedIdx ? "selected" : ""}" role="option" aria-selected="${i === selectedIdx}" data-cmd-idx="${i}">
+        <span>${c.label}</span>
+        <span class="cmd-item-tag">${c.tag}</span>
+      </li>
+    `
+      )
+      .join("");
+
+    listEl.querySelectorAll(".cmd-item[data-cmd-idx]").forEach((el) => {
+      el.addEventListener("click", () => runCommand(Number(el.dataset.cmdIdx)));
+    });
+  }
+
+  function open() {
+    const termModal = document.getElementById("term-modal");
+    const projModal = document.getElementById("project-modal");
+    if (termModal && !termModal.hidden) termModal.hidden = true;
+    if (projModal && !projModal.hidden) projModal.hidden = true;
+    lastFocused = document.activeElement;
+    backdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    input.value = "";
+    filtered = [...commands];
+    selectedIdx = 0;
+    render();
+    input.focus();
+  }
+
+  function close() {
+    if (backdrop.hidden) return;
+    backdrop.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+  }
+
+  function runCommand(idx) {
+    const cmd = filtered[idx];
+    if (!cmd) return;
+    close();
+    cmd.action();
+  }
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    filtered = commands.filter((c) => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+    selectedIdx = 0;
+    render();
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (filtered.length) selectedIdx = (selectedIdx + 1) % filtered.length;
+      render();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filtered.length) selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+      render();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      runCommand(selectedIdx);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (backdrop.hidden) open();
+      else close();
+    } else if (e.key === "Escape" && !backdrop.hidden) {
+      close();
+    }
+  });
+
+  triggerBtn?.addEventListener("click", open);
+  closeBtn?.addEventListener("click", close);
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) close();
+  });
+}
+
+/* ==========================================================================
+   8E. Interactive Terminal (History, Tab Autocomplete, Functional Commands)
+   ========================================================================== */
+function initInteractiveTerminal() {
+  const modal = document.getElementById("term-modal");
+  const outputEl = document.getElementById("term-output");
+  const form = document.getElementById("term-form");
+  const input = document.getElementById("term-input");
+  const triggerBtn = document.getElementById("term-trigger");
+  const closeBtn = document.getElementById("term-close");
+  if (!modal || !outputEl || !form || !input) return;
+
+  const history = [];
+  let histIdx = 0;
+  let lastFocused = null;
+
+  const COMMANDS = {
+    help: () =>
+      [
+        "Available commands:",
+        "  help      Show available commands",
+        "  about     Developer introduction",
+        "  projects  List portfolio projects",
+        "  skills    Show core tech stack",
+        "  lab       Jump to Engineering Lab",
+        "  whoami    Developer profile summary",
+        "  github    Open GitHub profile",
+        "  clear     Clear terminal output",
+      ].join("\n"),
+    about: () =>
+      "Gourav Motwani — B.Tech CS student at SVVV (2024–2028) from Dhar, MP.\nBuilding backend APIs, local AI systems, and browser tools; tutors Math & Science.",
+    projects: () =>
+      PROJECTS.map((p, i) => `${i + 1}. ${p.title} [${p.category}] — ${p.tech.join(", ")}`).join("\n"),
+    skills: () =>
+      "Languages: Python, C++, Java, JavaScript, SQL\nBackend & DB: FastAPI, Node.js, Express.js, DuckDB, ChromaDB, MySQL, MongoDB, SQLite\nTools: Docker, Git",
+    whoami: () =>
+      "user: gourav-motwani\nrole: CS Undergraduate & Builder\nlocation: Indore / Dhar, India\ngithub: github.com/Gourav127-byte",
+    lab: () => {
+      close();
+      document.getElementById("lab")?.scrollIntoView();
+      return "Opening Engineering Lab…";
+    },
+    github: () => {
+      window.open("https://github.com/Gourav127-byte", "_blank", "noopener,noreferrer");
+      return "Opening https://github.com/Gourav127-byte …";
+    },
+    clear: () => {
+      outputEl.innerHTML = "";
+      return null;
+    },
+  };
+
+  function printLine(text, className = "") {
+    if (text === null || text === undefined) return;
+    const div = document.createElement("div");
+    if (className) div.className = className;
+    div.textContent = text;
+    outputEl.appendChild(div);
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+
+  function open() {
+    const cmdBackdrop = document.getElementById("cmd-palette");
+    const projModal = document.getElementById("project-modal");
+    if (cmdBackdrop && !cmdBackdrop.hidden) cmdBackdrop.hidden = true;
+    if (projModal && !projModal.hidden) projModal.hidden = true;
+    lastFocused = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (!outputEl.hasChildNodes()) {
+      printLine("Welcome to Gourav's portfolio shell. Type 'help' to begin.");
+    }
+    input.focus();
+  }
+
+  function close() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = input.value.trim();
+    input.value = "";
+    if (!raw) return;
+
+    history.push(raw);
+    histIdx = history.length;
+    printLine(`$ ${raw}`, "term-line-cmd");
+
+    const cmd = raw.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(COMMANDS, cmd)) {
+      const res = COMMANDS[cmd]();
+      if (res) printLine(res);
+    } else {
+      printLine(`command not found: ${raw}. Type 'help' for available commands.`, "term-line-err");
+    }
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (histIdx > 0) {
+        histIdx--;
+        input.value = history[histIdx];
+      }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (histIdx < history.length - 1) {
+        histIdx++;
+        input.value = history[histIdx];
+      } else {
+        histIdx = history.length;
+        input.value = "";
+      }
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const q = input.value.trim().toLowerCase();
+      if (!q) return;
+      const matches = Object.keys(COMMANDS).filter((c) => c.startsWith(q));
+      if (matches.length === 1) {
+        input.value = matches[0];
+      } else if (matches.length > 1) {
+        printLine(matches.join("  "));
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "`") {
+      e.preventDefault();
+      if (modal.hidden) open();
+      else close();
+    } else if (e.key === "Escape" && !modal.hidden) {
+      close();
+    }
+  });
+
+  triggerBtn?.addEventListener("click", open);
+  closeBtn?.addEventListener("click", close);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) close();
+  });
+}
+
+/* ==========================================================================
+   Initialize Everything
+   ========================================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  initProjectsSection();
+  initGitHubPulse();
+  initScrollExperience();
+  initRevealObserver();
+  initHeroStarfield();
+  initPetalsCanvas();
+  initSkillsConstellation();
+  initCursorTrail();
+  initContactForm();
+  initPortfolioAssistant();
+  initCommandPalette();
+  initInteractiveTerminal();
+});

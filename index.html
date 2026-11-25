@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060918" />
+  <title>Gourav Motwani — Every Layer, One Thread</title>
+  <meta name="description" content="Portfolio of Gourav Motwani — B.Tech Computer Science student & builder creating backend APIs, on-device AI systems, and developer tools." />
+  <meta name="author" content="Gourav Motwani" />
+  <meta name="keywords" content="Gourav Motwani, Software Engineer, Python, FastAPI, DuckDB, On-Device AI, RAG, Portfolio" />
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Gourav Motwani — Every Layer, One Thread" />
+  <meta property="og:description" content="B.Tech CS student & builder crafting forensic engines, sovereign on-device AI, and developer tools." />
+  <meta property="og:site_name" content="Gourav Motwani Portfolio" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gourav Motwani — Every Layer, One Thread" />
+  <meta name="twitter:description" content="B.Tech CS student & builder crafting forensic engines, sovereign on-device AI, and developer tools." />
+
+  <!-- Inline SVG Star Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080d22'/%3E%3Cpath d='M32 8 L37.5 26.5 L56 32 L37.5 37.5 L32 56 L26.5 37.5 L8 32 L26.5 26.5 Z' fill='%23ffd89b'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e94560'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="assets/hero.webp" type="image/webp" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Loading Screen with Drawing Thread Animation -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <svg class="loader-svg" viewBox="0 0 220 60" width="220" height="60">
+      <path class="loader-thread" d="M 10 35 C 55 5, 105 55, 150 25 C 175 8, 195 32, 210 28" fill="none" stroke="#e94560" stroke-width="2.2" stroke-linecap="round" />
+      <circle class="loader-star" cx="210" cy="28" r="3.5" fill="#ffd89b" />
+    </svg>
+    <p class="loader-text">Weaving the thread…</p>
+  </div>
+
+  <!-- Soft Glowing Cursor Trail Canvas -->
+  <canvas id="cursor-canvas" class="cursor-canvas" aria-hidden="true"></canvas>
+
+  <!-- Crossfading Sky & Parallax Scene Backdrop -->
+  <div class="scene-backdrop" aria-hidden="true">
+    <div class="sky-layer sky-hero active" data-scene="0"></div>
+    <div class="sky-layer sky-about" data-scene="1"></div>
+    <div class="sky-layer sky-projects" data-scene="2"></div>
+    <div class="sky-layer sky-journey" data-scene="3"></div>
+    <div class="sky-layer sky-skills" data-scene="4"></div>
+    <div class="sky-layer sky-contact" data-scene="5"></div>
+  </div>
+
+  <!-- Global Scroll-Linked Red Thread Overlay -->
+  <svg id="red-thread-svg" class="red-thread-overlay" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <filter id="thread-glow" x="-30%" y="-5%" width="160%" height="110%">
+        <feGaussianBlur stdDeviation="0.9" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <path id="red-thread-path"
+      d="M 76 18 C 86 75, 18 140, 22 215 C 26 290, 82 340, 78 425 C 74 510, 16 575, 24 660 C 32 745, 84 810, 70 895 C 62 940, 50 965, 50 982"
+      fill="none" stroke="#e94560" stroke-width="0.42" stroke-linecap="round" filter="url(#thread-glow)" />
+  </svg>
+
+  <!-- Dark Glassmorphism Navbar (Fades in after Hero) -->
+  <header id="navbar" class="navbar" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-brand">GM<span class="brand-dot">.</span></a>
+      <button id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav-links">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#journey">Journey</a>
+        <a href="#lab">Lab</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+        <button id="term-trigger" class="cmd-trigger" type="button" aria-label="Open interactive terminal">
+          <span>&gt;_</span><kbd>Ctrl+`</kbd>
+        </button>
+        <button id="cmd-trigger" class="cmd-trigger" type="button" aria-label="Open command palette">
+          <span>Search</span><kbd>Ctrl+K</kbd>
+        </button>
+      </nav>
+    </div>
+    <div class="nav-progress-track" aria-hidden="true">
+      <div id="nav-progress-bar" class="nav-progress-bar"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCENE 1: HERO (Deep Blue Night Sky + Starfield + Comet) -->
+    <section id="hero" class="scene scene-hero" data-scene-index="0">
+      <canvas id="hero-starfield" class="scene-canvas" aria-hidden="true"></canvas>
+
+      <!-- Glowing Comet with Self-Drawing Curved Trail -->
+      <svg class="comet-svg" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="comet-tail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0" />
+            <stop offset="65%" stop-color="#fde68a" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98" />
+          </linearGradient>
+          <radialGradient id="comet-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="45%" stop-color="#fde68a" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#e94560" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <path class="comet-trail-path"
+          d="M 80 340 Q 470 110 925 145"
+          fill="none" stroke="url(#comet-tail-grad)" stroke-width="4.5" stroke-linecap="round" />
+        <path class="comet-red-spark"
+          d="M 160 305 Q 520 128 925 145"
+          fill="none" stroke="#e94560" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
+        <circle class="comet-head-glow" cx="925" cy="145" r="24" fill="url(#comet-core)" />
+        <circle class="comet-head-core" cx="925" cy="145" r="4.5" fill="#ffffff" />
+      </svg>
+
+      <div class="scene-content hero-content reveal">
+        <p class="eyebrow">Portfolio · Indore, India</p>
+        <h1 class="hero-title">Every Layer, <em>One Thread.</em></h1>
+        <p class="hero-sub">Gourav Motwani <span class="sep">|</span> CS student &amp; builder</p>
+        <a href="#about" class="cta-btn hero-cta">
+          <span>Scroll to begin</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- SCENE 2: ABOUT (Pale Morning Sky + Soft Drifting Clouds) -->
+    <section id="about" class="scene scene-about" data-scene-index="1">
+      <div class="clouds-layer" aria-hidden="true">
+        <svg class="cloud cloud-1" viewBox="0 0 320 110" fill="none">
+          <path d="M40 90 H270 C295 90 310 72 302 52 C295 36 276 30 260 36 C250 14 222 4 198 14 C180 0 148 4 134 22 C110 14 84 28 78 50 C54 48 32 66 40 90 Z" fill="rgba(255,255,255,0.65)" />
+        </svg>
+        <svg class="cloud cloud-2" viewBox="0 0 280 95" fill="none">
+          <path d="M30 80 H245 C265 80 274 64 266 48 C258 34 240 30 226 36 C214 14 186 8 164 20 C142 6 112 12 100 32 C76 28 54 44 50 62 C34 62 22 72 30 80 Z" fill="rgba(255,255,255,0.48)" />
+        </svg>
+      </div>
+
+      <div class="scene-content about-content reveal">
+        <span class="section-tag">01 · Dawn</span>
+        <h2 class="section-title">Where it <em>begins</em></h2>
+        <div class="glass-card about-card">
+          <p>
+            I'm a B.Tech Computer Science student at <strong>SVVV (2024–2028)</strong> from <strong>Dhar, Madhya Pradesh</strong>, learning by building practical systems—from local LLM engines and zero-hallucination backend APIs to focused browser tools.
+          </p>
+          <p>
+            Outside of building software, I tutor Mathematics and Science, designing concept-first problem sets that have helped students improve their results by <strong>25%</strong>.
+          </p>
+        </div>
+
+        <div id="github-pulse" class="glass-card github-pulse" aria-live="polite">
+          <div class="github-pulse-header">
+            <div>
+              <span class="station-meta">Open Source · Live GitHub</span>
+              <h3 class="github-pulse-title">@Gourav127-byte</h3>
+            </div>
+            <a href="https://github.com/Gourav127-byte" target="_blank" rel="noopener noreferrer" class="github-btn">Profile ↗</a>
+          </div>
+          <p id="github-pulse-status" class="github-pulse-status">Loading recent repositories…</p>
+          <div id="github-repos-list" class="github-repos-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: PROJECTS (Golden-Hour City Skyline with Glowing Windows) -->
+    <section id="projects" class="scene scene-projects" data-scene-index="2">
+      <!-- Golden-Hour City Skyline SVG -->
+      <svg class="skyline-svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sun-glow" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <circle cx="720" cy="240" r="220" fill="url(#sun-glow)" />
+        <!-- Back silhouettes -->
+        <path d="M0 360 V220 H75 V165 H140 V230 H210 V130 H290 V215 H370 V155 H455 V240 H540 V110 H625 V200 H710 V140 H805 V225 H890 V120 H980 V205 H1065 V160 H1155 V230 H1245 V145 H1330 V210 H1440 V360 Z" fill="#2c1635" opacity="0.72" />
+        <!-- Front silhouettes -->
+        <path d="M0 360 V260 H55 V195 H125 V275 H190 V180 H265 V255 H340 V210 H415 V275 H505 V165 H585 V250 H665 V190 H755 V265 H840 V175 H925 V255 H1010 V205 H1095 V270 H1185 V185 H1270 V250 H1360 V210 H1440 V360 Z" fill="#180c24" />
+        <!-- Glowing golden windows -->
+        <g fill="#fbbf24" opacity="0.75">
+          <rect x="70" y="215" width="7" height="10" rx="1" />
+          <rect x="88" y="215" width="7" height="10" rx="1" />
+          <rect x="70" y="236" width="7" height="10" rx="1" />
+          <rect x="208" y="200" width="8" height="11" rx="1" />
+          <rect x="228" y="200" width="8" height="11" rx="1" />
+          <rect x="228" y="222" width="8" height="11" rx="1" />
+          <rect x="525" y="185" width="8" height="11" rx="1" />
+          <rect x="546" y="185" width="8" height="11" rx="1" />
+          <rect x="525" y="208" width="8" height="11" rx="1" />
+          <rect x="688" y="212" width="7" height="10" rx="1" />
+          <rect x="708" y="212" width="7" height="10" rx="1" />
+          <rect x="860" y="196" width="8" height="11" rx="1" />
+          <rect x="880" y="196" width="8" height="11" rx="1" />
+          <rect x="860" y="218" width="8" height="11" rx="1" />
+          <rect x="1205" y="205" width="7" height="10" rx="1" />
+          <rect x="1225" y="205" width="7" height="10" rx="1" />
+          <rect x="1205" y="226" width="7" height="10" rx="1" />
+        </g>
+      </svg>
+
+      <div class="scene-content projects-content">
+        <div class="section-header reveal">
+          <span class="section-tag">02 · Golden Hour</span>
+          <h2 class="section-title">Things I've <em>built</em></h2>
+        </div>
+        <div id="project-filters" class="project-filters reveal" role="group" aria-label="Filter projects by category">
+          <button type="button" class="filter-chip active" data-filter="All" aria-pressed="true">All</button>
+          <button type="button" class="filter-chip" data-filter="AI &amp; RAG" aria-pressed="false">AI &amp; RAG</button>
+          <button type="button" class="filter-chip" data-filter="Systems &amp; Backend" aria-pressed="false">Systems &amp; Backend</button>
+          <button type="button" class="filter-chip" data-filter="Web &amp; Tools" aria-pressed="false">Web &amp; Tools</button>
+        </div>
+        <div id="projects-grid" class="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: JOURNEY (Spring Railway Crossing + Falling Cherry Blossoms) -->
+    <section id="journey" class="scene scene-journey" data-scene-index="3">
+      <canvas id="petals-canvas" class="scene-canvas" aria-hidden="true"></canvas>
+
+      <!-- Railway Crossing Silhouette -->
+      <svg class="crossing-svg" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <rect x="0" y="242" width="1440" height="38" fill="#1e152a" />
+        <line x1="0" y1="246" x2="1440" y2="246" stroke="#8b7a99" stroke-width="2" opacity="0.45" />
+        <!-- Crossing Pole & Barrier -->
+        <rect x="160" y="105" width="8" height="145" fill="#2b1f3b" />
+        <line x1="164" y1="155" x2="365" y2="122" stroke="#f43f5e" stroke-width="5" stroke-dasharray="18 14" stroke-linecap="round" />
+        <circle cx="164" cy="126" r="5" fill="#fbbf24" />
+        <circle cx="176" cy="126" r="5" fill="#fb7185" />
+      </svg>
+
+      <div class="scene-content journey-content">
+        <div class="section-header reveal">
+          <span class="section-tag">03 · Spring Line</span>
+          <h2 class="section-title">Every role, a <em>station on the line</em></h2>
+        </div>
+
+        <ol class="timeline" aria-label="Experience and achievements timeline">
+          <li class="station reveal">
+            <span class="station-dot" aria-hidden="true"></span>
+            <div class="station-card">
+              <span class="station-meta">Aug 2024 – Present</span>
+              <h3>Freelance Academic Tutor</h3>
+              <p>Mathematics &amp; Science instructor designing concept-first problem sets; boosted student test scores by 25%.</p>
+            </div>
+          </li>
+          <li class="station reveal">
+            <span class="station-dot" aria-hidden="true"></span>
+            <div class="station-card">
+              <span class="station-meta">Cybersecurity Track</span>
+              <h3>Void Hacks 8.0 — Team CID</h3>
+              <p>Built Operation Abhedya-Chakra, a vectorized DuckDB forensic engine with zero-hallucination guardrails.</p>
+            </div>
+          </li>
+          <li class="station reveal">
+            <span class="station-dot" aria-hidden="true"></span>
+            <div class="station-card">
+              <span class="station-meta">Edge AI</span>
+              <h3>Snapdragon® AI Lab Build &amp; Present Challenge 2026</h3>
+              <p>Engineered on-device private inference and local RAG execution without cloud dependency.</p>
+            </div>
+          </li>
+          <li class="station reveal">
+            <span class="station-dot" aria-hidden="true"></span>
+            <div class="station-card">
+              <span class="station-meta">Agentic Systems</span>
+              <h3>micro1 Agentic Workflows Hackathon</h3>
+              <p>Developed evaluated multi-step verification workflows with deterministic baselines and audit reports.</p>
+            </div>
+          </li>
+          <li class="station reveal">
+            <span class="station-dot" aria-hidden="true"></span>
+            <div class="station-card">
+              <span class="station-meta">Certification</span>
+              <h3>NPTEL — Database Management Systems</h3>
+              <p>Completed core relational algebra, normalization, indexing, SQL, and transaction processing.</p>
+            </div>
+          </li>
+          <li class="station reveal">
+            <span class="station-dot" aria-hidden="true"></span>
+            <div class="station-card">
+              <span class="station-meta">Job Simulation</span>
+              <h3>Deloitte Technology Simulation (Forage)</h3>
+              <p>Practiced enterprise cloud architecture, security workflows, and production development standards.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- SCENE 4.5: ENGINEERING LAB (Interactive DSA & Systems Visualizers) -->
+    <section id="lab" class="scene scene-lab" data-scene-index="4">
+      <div class="scene-content lab-content">
+        <div class="section-header reveal">
+          <span class="section-tag">03.5 · Interactive Lab</span>
+          <h2 class="section-title">Engineering <em>Lab</em></h2>
+          <p class="section-sub">Interactive visualizations for algorithms and systems fundamentals—step through each operation live.</p>
+        </div>
+
+        <div class="glass-card lab-shell reveal">
+          <div class="lab-tabs" role="tablist" aria-label="Engineering Lab demos">
+            <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-lab-tab="sorting">Sorting</button>
+            <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-tab="bsearch">Binary Search</button>
+            <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-tab="cpu">CPU Scheduling</button>
+            <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-tab="cache">LRU Cache</button>
+          </div>
+
+          <!-- Panel 1: Sorting Visualizer -->
+          <div id="lab-panel-sorting" class="lab-panel active" role="tabpanel">
+            <div class="lab-toolbar">
+              <label class="lab-control">
+                <span>Algorithm</span>
+                <select id="sort-algo">
+                  <option value="bubble">Bubble Sort</option>
+                  <option value="insertion">Insertion Sort</option>
+                  <option value="merge">Merge Sort</option>
+                  <option value="quick">Quick Sort</option>
+                </select>
+              </label>
+              <label class="lab-control">
+                <span>Speed</span>
+                <input id="sort-speed" type="range" min="1" max="5" value="3" />
+              </label>
+              <div class="lab-btn-group">
+                <button id="sort-play" type="button" class="cta-btn primary-btn lab-btn">Play</button>
+                <button id="sort-step" type="button" class="cta-btn ghost-btn lab-btn">Step</button>
+                <button id="sort-reset" type="button" class="cta-btn ghost-btn lab-btn">Randomize</button>
+              </div>
+            </div>
+
+            <div id="sort-bars" class="sort-bars" aria-label="Sorting array bars"></div>
+
+            <div class="lab-status-bar">
+              <p id="sort-narration" class="lab-narration">Select an algorithm and press Play or Step.</p>
+              <div class="lab-metrics">
+                <span id="sort-stats" class="tech-tag">Comparisons: 0 · Swaps: 0</span>
+                <span id="sort-complexity" class="tech-tag">Time: O(N²) · Space: O(1)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Binary Search Visualizer -->
+          <div id="lab-panel-bsearch" class="lab-panel" role="tabpanel" hidden>
+            <div class="lab-toolbar">
+              <label class="lab-control">
+                <span>Target Value</span>
+                <input id="bs-target" type="number" value="42" class="lab-num-input" />
+              </label>
+              <div class="lab-btn-group">
+                <button id="bs-play" type="button" class="cta-btn primary-btn lab-btn">Play</button>
+                <button id="bs-step" type="button" class="cta-btn ghost-btn lab-btn">Step</button>
+                <button id="bs-reset" type="button" class="cta-btn ghost-btn lab-btn">New Array</button>
+              </div>
+            </div>
+
+            <div id="bs-cells" class="bs-cells" aria-label="Sorted array for binary search"></div>
+
+            <div class="lab-status-bar">
+              <p id="bs-narration" class="lab-narration">Enter a target value and press Play or Step.</p>
+              <div class="lab-metrics">
+                <span id="bs-pointers" class="tech-tag">low: 0 · mid: - · high: 11</span>
+                <span class="tech-tag">Time: O(log N) · Space: O(1)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: CPU Scheduling -->
+          <div id="lab-panel-cpu" class="lab-panel" role="tabpanel" hidden>
+            <div class="lab-toolbar">
+              <label class="lab-control">
+                <span>Algorithm</span>
+                <select id="cpu-algo">
+                  <option value="fcfs">FCFS (First-Come, First-Served)</option>
+                  <option value="sjf">SJF (Shortest Job First)</option>
+                  <option value="rr">Round Robin</option>
+                </select>
+              </label>
+              <label id="cpu-quantum-wrap" class="lab-control" hidden>
+                <span>Quantum</span>
+                <input id="cpu-quantum" type="number" min="1" max="6" value="2" class="lab-num-input" />
+              </label>
+              <div class="lab-btn-group">
+                <button id="cpu-run" type="button" class="cta-btn primary-btn lab-btn">Simulate</button>
+                <button id="cpu-random" type="button" class="cta-btn ghost-btn lab-btn">Randomize</button>
+              </div>
+            </div>
+
+            <div id="cpu-gantt" class="cpu-gantt" aria-label="CPU Scheduling Gantt chart"></div>
+            <div id="cpu-table-wrap" class="cpu-table-wrap"></div>
+
+            <div class="lab-status-bar">
+              <p id="cpu-narration" class="lab-narration">Choose an algorithm and click Simulate.</p>
+              <div class="lab-metrics">
+                <span id="cpu-stats" class="tech-tag">Avg WT: - · Avg TAT: -</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: LRU Cache -->
+          <div id="lab-panel-cache" class="lab-panel" role="tabpanel" hidden>
+            <div class="lab-toolbar">
+              <label class="lab-control">
+                <span>Capacity</span>
+                <select id="cache-cap">
+                  <option value="3" selected>3 slots</option>
+                  <option value="4">4 slots</option>
+                  <option value="5">5 slots</option>
+                </select>
+              </label>
+              <label class="lab-control">
+                <span>Key</span>
+                <input id="cache-key" type="text" maxlength="6" value="A" class="lab-num-input" />
+              </label>
+              <label class="lab-control">
+                <span>Val</span>
+                <input id="cache-val" type="text" maxlength="8" value="10" class="lab-num-input" />
+              </label>
+              <div class="lab-btn-group">
+                <button id="cache-put" type="button" class="cta-btn primary-btn lab-btn">PUT</button>
+                <button id="cache-get" type="button" class="cta-btn ghost-btn lab-btn">GET</button>
+                <button id="cache-reset" type="button" class="cta-btn ghost-btn lab-btn">Reset</button>
+              </div>
+            </div>
+
+            <div class="cache-order-labels">
+              <span>← MRU (Most Recently Used)</span>
+              <span>LRU (Evicted Next) →</span>
+            </div>
+            <div id="cache-slots" class="cache-slots" aria-label="LRU Cache slots"></div>
+
+            <div class="lab-status-bar">
+              <p id="cache-narration" class="lab-narration">Use PUT or GET to inspect cache hits, misses, and evictions.</p>
+              <div class="lab-metrics">
+                <span id="cache-stats" class="tech-tag">Hits: 0 · Misses: 0 · Hit Rate: 0%</span>
+                <span class="tech-tag">Time: O(1) · HashMap + DLL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: SKILLS (Starry Galaxy + Interactive Constellation Canvas) -->
+    <section id="skills" class="scene scene-skills" data-scene-index="4">
+      <div class="scene-content skills-content">
+        <div class="section-header reveal">
+          <span class="section-tag">04 · Constellation</span>
+          <h2 class="section-title">Skills, mapped as <em>stars</em></h2>
+          <p class="section-sub">Hover or tap any star to illuminate its name and connected technologies.</p>
+        </div>
+
+        <div class="constellation-wrap reveal">
+          <canvas id="skills-canvas" class="skills-canvas" aria-label="Interactive constellation of technical skills"></canvas>
+          <div id="skill-tooltip" class="skill-tooltip" role="status" aria-live="polite">
+            Hover a star to inspect
+          </div>
+        </div>
+
+        <!-- Accessible fallback / quick keyboard list -->
+        <ul id="skills-pill-list" class="skills-pill-list" aria-label="Skills list"></ul>
+      </div>
+    </section>
+
+    <!-- SCENE 6: CONTACT (Calm Mountains Under Sunrise Gradient + Red Thread Knot) -->
+    <section id="contact" class="scene scene-contact" data-scene-index="5">
+      <svg class="mountains-svg" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0 340 L0 215 L190 125 L390 210 L620 95 L860 205 L1080 115 L1290 195 L1440 145 L1440 340 Z" fill="#311b3f" opacity="0.65" />
+        <path d="M0 340 L0 250 L240 175 L470 245 L730 145 L970 235 L1210 165 L1440 230 L1440 340 Z" fill="#1b0f26" />
+      </svg>
+
+      <div class="scene-content contact-content reveal">
+        <span class="section-tag">05 · Sunrise</span>
+        <h2 class="section-title">Until our paths <em>cross again</em></h2>
+        <p class="contact-sub">Always open to open-source collaborations, internships, and building meaningful systems.</p>
+
+        <form id="contact-form" class="glass-card contact-form" novalidate>
+          <div class="form-row">
+            <label class="form-field">
+              <span>Name</span>
+              <input type="text" name="name" id="contact-name" required minlength="2" maxlength="100" placeholder="Your name" />
+            </label>
+            <label class="form-field">
+              <span>Email</span>
+              <input type="email" name="email" id="contact-email" required placeholder="you@example.com" />
+            </label>
+          </div>
+          <label class="form-field">
+            <span>Message</span>
+            <textarea name="message" id="contact-message" rows="3" required minlength="10" maxlength="2000" placeholder="Write a message…"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="cta-btn primary-btn">Send Message</button>
+            <span id="contact-status" class="contact-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="contact-actions">
+          <a href="mailto:gouravmotwani961@gmail.com" class="cta-btn primary-btn">
+            Email Me
+          </a>
+          <a href="https://github.com/Gourav127-byte" target="_blank" rel="noopener noreferrer" class="cta-btn ghost-btn">
+            GitHub
+          </a>
+          <a href="https://linkedin.com/in/gourav-motwani-77a95a245" target="_blank" rel="noopener noreferrer" class="cta-btn ghost-btn">
+            LinkedIn
+          </a>
+          <a href="resume.pdf" download class="cta-btn accent-btn">
+            Download Resume
+          </a>
+        </div>
+
+        <!-- Red Thread Ending Knot -->
+        <div class="thread-knot-wrap" aria-hidden="true">
+          <svg class="thread-knot-svg" viewBox="0 0 80 80" width="64" height="64">
+            <path d="M40 4 C40 24, 24 30, 24 42 C24 54, 56 54, 56 42 C56 30, 26 26, 36 44 C44 58, 56 40, 40 32" fill="none" stroke="#e94560" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="40" cy="40" r="3" fill="#ffd89b" />
+          </svg>
+        </div>
+
+        <footer class="site-footer">
+          <p>Crafted with vanilla HTML, CSS &amp; JavaScript · Gourav Motwani</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Project Detail Modal -->
+  <div id="project-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog glass-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close project details">&times;</button>
+      <span id="modal-category" class="section-tag"></span>
+      <h2 id="modal-title" class="modal-title"></h2>
+      <div class="modal-section">
+        <h3>Problem</h3>
+        <p id="modal-problem"></p>
+      </div>
+      <div class="modal-section">
+        <h3>Architecture</h3>
+        <div id="modal-arch" class="modal-arch-flow"></div>
+      </div>
+      <div class="modal-section">
+        <h3>What I built</h3>
+        <p id="modal-built"></p>
+      </div>
+      <div class="modal-section">
+        <h3>Benchmark &amp; evidence</h3>
+        <p id="modal-evidence" class="modal-evidence"></p>
+      </div>
+      <div class="modal-section">
+        <h3>Key decisions &amp; tradeoffs</h3>
+        <p id="modal-decisions"></p>
+      </div>
+      <div class="modal-section">
+        <h3>Current limitations</h3>
+        <p id="modal-limitations"></p>
+      </div>
+      <div class="modal-section">
+        <h3>Tech used</h3>
+        <div id="modal-tech" class="project-tags"></div>
+      </div>
+      <div class="modal-actions">
+        <a id="modal-github" href="#" target="_blank" rel="noopener noreferrer" class="cta-btn primary-btn">View on GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ask My Portfolio Assistant Widget -->
+  <button id="assistant-fab" class="assistant-fab" type="button" aria-label="Open portfolio assistant" aria-expanded="false" aria-controls="assistant-drawer">
+    <span aria-hidden="true">✦</span> Ask Portfolio
+  </button>
+
+  <aside id="assistant-drawer" class="assistant-drawer glass-card" role="dialog" aria-label="Ask Gourav's Portfolio Assistant" hidden>
+    <div class="assistant-header">
+      <div>
+        <span class="station-meta">Grounded Q&amp;A</span>
+        <h3>Ask My Portfolio</h3>
+      </div>
+      <button id="assistant-close" class="modal-close" type="button" aria-label="Close assistant">&times;</button>
+    </div>
+    <div id="assistant-messages" class="assistant-messages" aria-live="polite">
+      <div class="assistant-msg bot">
+        Hi! Ask me about Gourav's projects, skills, education, or certifications. Answers are grounded strictly in his portfolio data.
+      </div>
+    </div>
+    <div class="assistant-prompts" aria-label="Suggested questions">
+      <button type="button" class="prompt-chip" data-q="Tell me about Operation Abhedya-Chakra">Abhedya-Chakra?</button>
+      <button type="button" class="prompt-chip" data-q="What AI or RAG projects has he built?">AI / RAG work?</button>
+      <button type="button" class="prompt-chip" data-q="What are his certifications and education?">Education &amp; Certs?</button>
+    </div>
+    <form id="assistant-form" class="assistant-form">
+      <input id="assistant-input" type="text" placeholder="Ask about projects, skills…" aria-label="Ask a question about Gourav's portfolio" required />
+      <button type="submit" class="cta-btn primary-btn assistant-send">Ask</button>
+    </form>
+  </aside>
+
+  <!-- Command Palette (Ctrl + K) -->
+  <div id="cmd-palette" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="cmd-dialog glass-card">
+      <div class="cmd-search-row">
+        <span class="cmd-icon" aria-hidden="true">⌘</span>
+        <input id="cmd-input" type="text" placeholder="Search commands…" aria-label="Search commands" autocomplete="off" />
+        <button id="cmd-close" class="cmd-esc" type="button" aria-label="Close command palette">Esc</button>
+      </div>
+      <ul id="cmd-list" class="cmd-list" role="listbox" aria-label="Command results"></ul>
+    </div>
+  </div>
+
+  <!-- Interactive Terminal (Cohesive with Command Palette) -->
+  <div id="term-modal" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Interactive developer terminal" hidden>
+    <div class="cmd-dialog term-dialog glass-card">
+      <div class="term-header">
+        <span class="term-title">gourav@portfolio:~$</span>
+        <button id="term-close" class="cmd-esc" type="button" aria-label="Close terminal">Esc</button>
+      </div>
+      <div id="term-output" class="term-output" aria-live="polite"></div>
+      <form id="term-form" class="term-input-row">
+        <span class="term-prompt" aria-hidden="true">$</span>
+        <input id="term-input" type="text" placeholder="Type 'help' or press Tab to autocomplete…" aria-label="Terminal command input" autocomplete="off" spellcheck="false" />
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>
