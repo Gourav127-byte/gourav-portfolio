@@ -280,7 +280,8 @@ function initOpeningCurtain() {
       { core: "#fefce8", glow: "#fbbf24", tail: "rgba(251, 191, 36, 0)" },
     ];
 
-    const meteors = Array.from({ length: 28 }, (_, i) => {
+    const isMobileViewport = canvas.width < 768;
+    const meteors = Array.from({ length: isMobileViewport ? 14 : 28 }, (_, i) => {
       const p = palette[i % palette.length];
       const isHeroComet = i === 0;
       return {
@@ -349,8 +350,10 @@ function initOpeningCurtain() {
           ctx.strokeStyle = grad;
           ctx.lineWidth = m.width;
           ctx.lineCap = "round";
-          ctx.shadowBlur = 18;
-          ctx.shadowColor = m.color.glow;
+          if (!isMobileViewport) {
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = m.color.glow;
+          }
           ctx.beginPath();
           ctx.moveTo(tx, ty);
           ctx.lineTo(m.x, m.y);
@@ -393,8 +396,10 @@ function initOpeningCurtain() {
         sliceGrad.addColorStop(1, "#ffffff");
         ctx.strokeStyle = sliceGrad;
         ctx.lineWidth = 4.2;
-        ctx.shadowBlur = 24;
-        ctx.shadowColor = "#fde68a";
+        if (!isMobileViewport) {
+          ctx.shadowBlur = 24;
+          ctx.shadowColor = "#fde68a";
+        }
         ctx.beginPath();
         ctx.moveTo(cx - 280, cy - 38);
         ctx.lineTo(cx, cy);
@@ -795,7 +800,19 @@ function initScrollExperience() {
     });
   }
 
-  window.addEventListener("scroll", onScroll, { passive: true });
+  let scrollTicking = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        onScroll();
+        scrollTicking = false;
+      });
+    },
+    { passive: true }
+  );
   onScroll();
 
   // Mobile nav toggle
@@ -846,11 +863,14 @@ function initHeroStarfield() {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   let stars = [];
+  let inView = true;
+  let rafId = null;
 
   function resize() {
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
-    stars = Array.from({ length: 115 }, () => ({
+    const count = canvas.width < 768 ? 55 : 115;
+    stars = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 1.6 + 0.4,
@@ -860,6 +880,10 @@ function initHeroStarfield() {
   }
 
   function draw() {
+    if (!inView) {
+      rafId = null;
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const s of stars) {
       if (!prefersReducedMotion) {
@@ -871,7 +895,14 @@ function initHeroStarfield() {
       ctx.fillStyle = `rgba(255, 244, 214, ${alpha.toFixed(2)})`;
       ctx.fill();
     }
-    if (!prefersReducedMotion) requestAnimationFrame(draw);
+    if (!prefersReducedMotion) rafId = requestAnimationFrame(draw);
+  }
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      inView = entries[0]?.isIntersecting ?? true;
+      if (inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    }).observe(canvas);
   }
 
   window.addEventListener("resize", resize);
@@ -887,11 +918,14 @@ function initPetalsCanvas() {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   let petals = [];
+  let inView = false;
+  let rafId = null;
 
   function resize() {
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
-    petals = Array.from({ length: 32 }, () => ({
+    const count = canvas.width < 768 ? 16 : 32;
+    petals = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       size: Math.random() * 6 + 4,
@@ -903,6 +937,10 @@ function initPetalsCanvas() {
   }
 
   function draw() {
+    if (!inView && !prefersReducedMotion) {
+      rafId = null;
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const p of petals) {
       if (!prefersReducedMotion) {
@@ -924,7 +962,16 @@ function initPetalsCanvas() {
       ctx.fill();
       ctx.restore();
     }
-    if (!prefersReducedMotion) requestAnimationFrame(draw);
+    if (!prefersReducedMotion) rafId = requestAnimationFrame(draw);
+  }
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      inView = entries[0]?.isIntersecting ?? false;
+      if (inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    }).observe(canvas);
+  } else {
+    inView = true;
   }
 
   window.addEventListener("resize", resize);
@@ -1061,7 +1108,7 @@ function initSkillsConstellation() {
    8. Soft Glowing Cursor Trail
    ========================================================================== */
 function initCursorTrail() {
-  if (prefersReducedMotion) return;
+  if (prefersReducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
   const canvas = document.getElementById("cursor-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");

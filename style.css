@@ -2125,6 +2125,36 @@ a {
 
   .glass-card {
     padding: 1.4rem 1.3rem;
+    background: rgba(11, 18, 38, 0.88);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .navbar,
+  .project-card,
+  .station-card,
+  .constellation-wrap,
+  .cta-btn,
+  .assistant-fab {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .project-card {
+    background: rgba(15, 11, 28, 0.9);
+  }
+
+  .station-card {
+    background: rgba(22, 14, 36, 0.88);
+  }
+
+  #red-thread-path {
+    filter: none;
+  }
+
+  .sky-layer {
+    transform: none;
+    transition: opacity 0.65s ease;
   }
 }
 
