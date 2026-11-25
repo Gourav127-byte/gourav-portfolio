@@ -169,14 +169,72 @@ function safeUrl(url) {
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ==========================================================================
-   1. Click-to-Enter + 8-Second Anime Opening Video Curtain
+   1. Click-to-Enter + 8-Second Site-Matched Shinkai Montage & Piano Chime
    ========================================================================== */
+function playShinkaiChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.24, ctx.currentTime);
+    master.connect(ctx.destination);
+
+    // 8-second Makoto Shinkai-style emotional piano-bell melody synced to all 6 scene cuts
+    const notes = [
+      { freq: 293.66, time: 0.0, dur: 2.2 },   // D4 - Orbit meteors
+      { freq: 440.0, time: 0.45, dur: 2.0 },   // A4
+      { freq: 554.37, time: 0.9, dur: 2.0 },   // C#5
+      { freq: 659.25, time: 1.25, dur: 2.2 },  // E5 - Night city cut
+      { freq: 587.33, time: 1.8, dur: 1.8 },   // D5
+      { freq: 739.99, time: 2.38, dur: 2.6 },  // F#5 - Cyan shockwave burst!
+      { freq: 659.25, time: 3.35, dur: 2.2 },  // E5 - Cherry blossom crossing
+      { freq: 587.33, time: 3.9, dur: 2.0 },   // D5
+      { freq: 880.0, time: 4.5, dur: 2.4 },    // A5 - Sunrise lens flare
+      { freq: 739.99, time: 5.1, dur: 2.0 },   // F#5
+      { freq: 1174.66, time: 5.75, dur: 2.6 }, // D6 - Twilight lake comet & title drop!
+      { freq: 880.0, time: 6.45, dur: 2.2 },   // A5
+      { freq: 587.33, time: 7.05, dur: 2.2 },  // D5 resolve
+    ];
+
+    notes.forEach(({ freq, time, dur }) => {
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const overtoneGain = ctx.createGain();
+      const start = ctx.currentTime + time;
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 2, start);
+      overtoneGain.gain.setValueAtTime(0.07, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.32, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(master);
+
+      osc.start(start);
+      overtone.start(start);
+      osc.stop(start + dur + 0.05);
+      overtone.stop(start + dur + 0.05);
+    });
+  } catch {
+    // Silent fallback if Web Audio unavailable
+  }
+}
+
 function initOpeningCurtain() {
   const loader = document.getElementById("loader");
   const gate = document.getElementById("loader-gate");
   const montage = document.getElementById("loader-montage");
-  const video = document.getElementById("loader-video");
   const enterBtn = document.getElementById("loader-enter");
+  const canvas = document.getElementById("loader-canvas");
   const skipBtns = [
     document.getElementById("loader-skip"),
     document.getElementById("loader-skip-playing"),
@@ -185,16 +243,14 @@ function initOpeningCurtain() {
 
   let dismissed = false;
   let started = false;
+  let rafId = null;
   let finishTimer = null;
 
   const dismiss = () => {
     if (dismissed) return;
     dismissed = true;
+    if (rafId) cancelAnimationFrame(rafId);
     if (finishTimer) clearTimeout(finishTimer);
-    if (video) {
-      video.pause();
-      video.currentTime = 0;
-    }
     loader.classList.add("hidden");
     loader.setAttribute("aria-hidden", "true");
   };
@@ -204,24 +260,153 @@ function initOpeningCurtain() {
     return;
   }
 
+  function startMontageCanvas() {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const palette = [
+      { core: "#ffffff", glow: "#60a5fa", tail: "rgba(59, 130, 246, 0)" },
+      { core: "#fff7ed", glow: "#fb7185", tail: "rgba(233, 69, 96, 0)" },
+      { core: "#fefce8", glow: "#fbbf24", tail: "rgba(251, 191, 36, 0)" },
+    ];
+
+    const meteors = Array.from({ length: 28 }, (_, i) => {
+      const p = palette[i % palette.length];
+      const isHeroComet = i === 0;
+      return {
+        x: Math.random() * canvas.width * 1.15 - canvas.width * 0.1,
+        y: -Math.random() * canvas.height * 0.6 - 40,
+        vx: isHeroComet ? 5.6 : Math.random() * 2.6 + 2.4,
+        vy: isHeroComet ? 9.4 : Math.random() * 5 + 7,
+        len: isHeroComet ? 320 : Math.random() * 165 + 110,
+        width: isHeroComet ? 6 : Math.random() * 2.8 + 1.6,
+        delay: isHeroComet ? 0 : i * 45,
+        color: p,
+      };
+    });
+
+    const petals = Array.from({ length: 34 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height * 0.6 - canvas.height * 0.2,
+      vx: Math.random() * 1.8 + 1.2,
+      vy: Math.random() * 2.0 + 1.4,
+      size: Math.random() * 6 + 4,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.06,
+    }));
+
+    const sparks = Array.from({ length: 70 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.6 + 0.5,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    const start = performance.now();
+    const render = (now) => {
+      if (dismissed) return;
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Twinkling stars
+      for (const s of sparks) {
+        const a = 0.25 + 0.65 * Math.abs(Math.sin(s.phase + elapsed * 0.0028));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(2)})`;
+        ctx.fill();
+      }
+
+      // Beat 1-2 & Beat 6: Blue + Crimson Meteor Streaks
+      if (elapsed < 3400 || elapsed >= 5650) {
+        for (const m of meteors) {
+          if (elapsed < m.delay) continue;
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y - m.len > canvas.height + 80 && (elapsed < 2200 || elapsed >= 5650)) {
+            m.x = Math.random() * canvas.width * 0.95;
+            m.y = -60;
+          }
+          const mag = Math.hypot(m.vx, m.vy) || 1;
+          const tx = m.x - (m.vx / mag) * m.len;
+          const ty = m.y - (m.vy / mag) * m.len;
+          const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
+          grad.addColorStop(0, m.color.tail);
+          grad.addColorStop(0.65, m.color.glow);
+          grad.addColorStop(1, m.color.core);
+
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = m.width;
+          ctx.lineCap = "round";
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = m.color.glow;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.width * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Beat 4 (3.35s-4.7s): Cherry Blossom Petals
+      if (elapsed >= 3350 && elapsed <= 4800) {
+        for (const p of petals) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = "rgba(253, 164, 175, 0.88)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Beat 5 (4.45s-5.75s): Crisp Comet Slice Across Sunrise Clouds
+      if (elapsed >= 4450 && elapsed <= 5750) {
+        const t = (elapsed - 4450) / 1300;
+        const cx = canvas.width * (0.08 + t * 0.88);
+        const cy = canvas.height * (0.24 + t * 0.12);
+        ctx.save();
+        const sliceGrad = ctx.createLinearGradient(cx - 280, cy - 38, cx, cy);
+        sliceGrad.addColorStop(0, "rgba(255,255,255,0)");
+        sliceGrad.addColorStop(0.7, "rgba(253,230,138,0.88)");
+        sliceGrad.addColorStop(1, "#ffffff");
+        ctx.strokeStyle = sliceGrad;
+        ctx.lineWidth = 4.2;
+        ctx.shadowBlur = 24;
+        ctx.shadowColor = "#fde68a";
+        ctx.beginPath();
+        ctx.moveTo(cx - 280, cy - 38);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+    rafId = requestAnimationFrame(render);
+  }
+
   function startExperience() {
     if (started || dismissed) return;
     started = true;
     if (gate) gate.hidden = true;
     if (montage) montage.hidden = false;
-
-    if (video) {
-      video.currentTime = 0;
-      video.muted = false;
-      video.addEventListener("ended", dismiss, { once: true });
-      video.addEventListener("error", dismiss, { once: true });
-      video.play().catch(() => {
-        video.muted = true;
-        video.play().catch(dismiss);
-      });
-    }
-    // Safety cap at 8.8s
-    finishTimer = setTimeout(dismiss, 8800);
+    playShinkaiChime();
+    startMontageCanvas();
+    finishTimer = setTimeout(dismiss, 8000);
   }
 
   enterBtn?.addEventListener("click", startExperience);

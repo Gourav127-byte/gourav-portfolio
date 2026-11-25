@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060918" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.github.com http://127.0.0.1:8000 http://localhost:8000; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com http://127.0.0.1:8000 http://localhost:8000; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Gourav Motwani — Every Layer, One Thread</title>
   <meta name="description" content="Portfolio of Gourav Motwani — B.Tech Computer Science student & builder creating backend APIs, on-device AI systems, and developer tools." />
   <meta name="author" content="Gourav Motwani" />
@@ -45,12 +45,21 @@
       <button id="loader-skip" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
     </div>
 
-    <!-- 8-Second Anime Opening Video (plays with audio on Enter) -->
+    <!-- 8-Second Site-Matched Shinkai Montage (plays with piano chime on Enter) -->
     <div id="loader-montage" class="loader-montage" hidden>
-      <video id="loader-video" class="loader-video" playsinline preload="metadata">
-        <source src="assets/opening.mp4" type="video/mp4" />
-      </video>
-      <div class="loader-video-vignette" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-1" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-2" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-3" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-4" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-5" aria-hidden="true"></div>
+      <div class="montage-cut montage-cut-6" aria-hidden="true"></div>
+      <canvas id="loader-canvas" class="loader-canvas" aria-hidden="true"></canvas>
+      <div class="loader-shockwave" aria-hidden="true"></div>
+      <div class="loader-flare" aria-hidden="true">
+        <span class="flare-beam flare-h"></span>
+        <span class="flare-beam flare-v"></span>
+      </div>
+      <div class="loader-flash" aria-hidden="true"></div>
 
       <div class="loader-stage">
         <svg class="loader-svg" viewBox="0 0 360 90" width="360" height="90" aria-hidden="true">
