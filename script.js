@@ -57,7 +57,7 @@ const PROJECTS = [
         "Small 0.5B quantized models have limited reasoning depth compared to large cloud models and rely on clean chunk retrieval.",
     },
     tech: ["Python", "ONNX Runtime", "ChromaDB", "HuggingFace", "Qwen2.5"],
-    github: "https://github.com/Gourav127-byte",
+    github: "https://github.com/Gourav127-byte/OmniRecall",
     gradient: "linear-gradient(135deg, rgba(15,23,42,0.4), rgba(29,78,216,0.45)), url('assets/skills.webp') center/cover",
   },
   {
