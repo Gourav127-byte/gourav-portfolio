@@ -1850,6 +1850,7 @@ a {
   border-radius: 12px;
   font-size: 0.84rem;
   line-height: 1.45;
+  white-space: pre-line;
 }
 
 .assistant-msg.bot {

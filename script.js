@@ -1274,35 +1274,50 @@ function initPortfolioAssistant() {
 
   if (!fab || !drawer || !messagesEl || !form || !input) return;
 
+  const projectSummaryList = PROJECTS.map(
+    (p, i) => `${i + 1}. ${p.title} (${p.category}) — ${p.description}`
+  ).join("\n");
+
   const knowledgeBase = [
+    {
+      source: "Overview & Projects",
+      keywords: "projects project work built portfolio overview summary list all apps tools software",
+      answer: `Gourav has built ${PROJECTS.length} core projects:\n${projectSummaryList}\n\nAsk about any project by name (e.g., "OmniRecall", "Abhedya-Chakra", "ContractGuard") for Problem, Architecture, Verified Result, and GitHub link.`,
+    },
     ...PROJECTS.map((p) => ({
       source: `Project: ${p.title}`,
-      keywords: `${p.title} ${p.category} ${p.description} ${p.details.problem} ${p.details.built} ${p.tech.join(" ")}`.toLowerCase(),
-      answer: `${p.title} (${p.category}): ${p.details.built}`,
+      keywords: `${p.title} ${p.category} ${p.description} ${p.details.problem} ${p.details.built} ${p.details.evidence} ${p.details.decisions} ${p.tech.join(" ")}`.toLowerCase(),
+      answer: `${p.title} (${p.category})\n• Problem: ${p.details.problem}\n• Built: ${p.details.built}\n• Verified Result: ${p.details.evidence}\n• Stack: ${p.tech.join(", ")}\n• Code: ${p.github}`,
     })),
     {
-      source: "About & Education",
-      keywords: "about education college svvv dhar live location dhar madhya pradesh btech cgpa tutor math science internship",
+      source: "About, Education & Internship",
+      keywords: "about who gourav motwani education college svvv indore dhar madhya pradesh btech cgpa 7.1 internship intern available hire backend on-device ai",
       answer:
-        "Gourav Motwani is a Backend & On-Device AI developer (B.Tech CS at SVVV, 2024–2028) from Dhar, Madhya Pradesh, currently available for internships. He also tutors Mathematics and Science using concept-based problem sets.",
+        "Gourav Motwani is a Backend & On-Device AI developer pursuing a B.Tech in Computer Science & Engineering at SVVV, Indore (2024–2028, CGPA: 7.1), from Dhar, Madhya Pradesh. He is currently available for Backend / AI Engineering internships.",
+    },
+    {
+      source: "Experience & Tutoring",
+      keywords: "experience work freelance academic tutor teaching mathematics science problem sets assessments",
+      answer:
+        "Freelance Academic Tutor (Aug 2024 – Present, Indore): Teaches Mathematics and Science to secondary school students using concept-based structured frameworks, and designs concept-based problem sets and assessments to track student progress.",
     },
     {
       source: "Certifications & Hackathons",
-      keywords: "certifications hackathons void hacks team cid snapdragon ai lab micro1 nptel dbms deloitte forage nestgen",
+      keywords: "certifications certificates hackathons achievements void hacks team cid snapdragon ai lab micro1 agentic nptel dbms deloitte forage",
       answer:
-        "His verified certifications & hackathons include Void Hacks 8.0 (Team CID), Snapdragon AI Lab Build & Present Challenge 2026, micro1 Agentic Workflows Hackathon, NPTEL DBMS, and Deloitte Technology Job Simulation (Forage).",
+        "Certifications & Hackathons:\n• Void Hacks() 8.0 — Cybersecurity Domain (Team CID): Built Operation Abhedya-Chakra.\n• Snapdragon AI Lab Build & Present Challenge 2026: On-device edge AI participant (OmniRecall).\n• micro1 Agentic Workflows Hackathon: Evaluated agentic workflows with reproducible baselines.\n• NPTEL Certification — Database Management Systems (DBMS).\n• Deloitte Technology Job Simulation (Forage, Aug 2026).",
     },
     {
       source: "Skills & Tech Stack",
-      keywords: "skills languages python c++ java javascript sql fastapi nodejs express duckdb chromadb mysql mongodb sqlite docker git",
+      keywords: "skills tech stack languages python c++ java javascript sql fastapi uvicorn node nodejs express duckdb parquet chromadb mysql mongodb sqlite onnx huggingface qwen scikit-learn docker git",
       answer:
-        "His core stack includes Python, C++, Java, JavaScript, SQL, FastAPI, Node.js, Express.js, DuckDB, ChromaDB, MySQL, MongoDB, SQLite, Docker, and Git.",
+        "Technical Stack:\n• Languages: Python, C++, Java, JavaScript (ES6+), SQL\n• Backend & Systems: FastAPI, Uvicorn, RESTful APIs, Node.js, Express.js\n• Databases & OLAP: DuckDB, Apache Parquet, ChromaDB, MySQL, MongoDB, SQLite\n• AI & Retrieval: On-Device Local RAG, LLM Guardrails, Isolation Forest, ONNX Runtime, HuggingFace, Scikit-Learn, Qwen2.5\n• Tools: Git, GitHub, Docker, Postman, Vite, Pytest",
     },
     {
-      source: "Contact & Links",
-      keywords: "contact email phone call number mobile github linkedin resume hire",
+      source: "Contact, Resume & Links",
+      keywords: "contact email phone call number mobile github linkedin resume pdf portfolio link reach hire",
       answer:
-        "You can reach Gourav at gouravmotwani961@gmail.com, call +91 8770750738, on GitHub (github.com/Gourav127-byte), or on LinkedIn (linkedin.com/in/gourav-motwani-77a95a245).",
+        "Contact & Links:\n• Email: gouravmotwani961@gmail.com\n• Phone: +91-8770750738\n• Portfolio: https://gourav-motwani.netlify.app\n• Resume PDF: https://gourav-motwani.netlify.app/resume.pdf\n• GitHub: https://github.com/Gourav127-byte\n• LinkedIn: https://linkedin.com/in/gourav-motwani-77a95a245",
     },
   ];
 
@@ -1310,18 +1325,26 @@ function initPortfolioAssistant() {
     "what", "are", "is", "the", "and", "or", "his", "her", "for", "you", "can",
     "give", "more", "tell", "me", "about", "has", "have", "he", "she", "built",
     "build", "with", "this", "that", "from", "into", "detail", "details", "does", "did",
+    "ka", "ke", "ki", "ko", "kya", "hai", "hain", "batao", "bata", "dikhao",
   ]);
 
   let lastEntry = null;
 
   function retrieveAnswer(query) {
-    const rawTokens = query
-      .toLowerCase()
+    const clean = query.trim().toLowerCase();
+    if (/^(hi|hello|hey|namaste|yo|help|start)\b[!.?]*$/i.test(clean)) {
+      return {
+        text: "Hi! I'm JARVIS, Gourav's portfolio assistant. Ask me about:\n• Projects (Abhedya-Chakra, OmniRecall, ContractGuard, ULTRON, Lumina, LockIn)\n• Skills & Tech Stack\n• Education, Experience & Hackathons\n• Resume PDF or Contact details\n• Or say \"open OmniRecall\" / \"open sorting lab\" to navigate!",
+        source: "JARVIS Assistant",
+      };
+    }
+
+    const rawTokens = clean
       .replace(/[^a-z0-9+.\s-]/g, " ")
       .split(/\s+/)
       .filter((w) => w.length >= 2 && !stopWords.has(w));
 
-    if (rawTokens.length === 0 && lastEntry && /detail|more|explain/i.test(query)) {
+    if (rawTokens.length === 0 && lastEntry && /detail|more|explain|aur/i.test(clean)) {
       return { text: lastEntry.answer, source: lastEntry.source };
     }
 
@@ -1329,12 +1352,18 @@ function initPortfolioAssistant() {
     let bestScore = 0;
 
     for (const entry of knowledgeBase) {
-      const words = new Set(entry.keywords.replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/));
+      const kwList = entry.keywords.replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/).filter(Boolean);
+      const words = new Set(kwList);
       const titleWords = new Set(entry.source.toLowerCase().replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/));
       let score = 0;
       for (const t of rawTokens) {
-        if (titleWords.has(t)) score += 3;
-        else if (words.has(t)) score += 1;
+        if (titleWords.has(t)) {
+          score += 4;
+        } else if (words.has(t)) {
+          score += 2;
+        } else if (t.length >= 4 && kwList.some((kw) => kw.startsWith(t) || t.startsWith(kw))) {
+          score += 1;
+        }
       }
       if (score > bestScore) {
         bestScore = score;
@@ -1344,7 +1373,7 @@ function initPortfolioAssistant() {
 
     if (!best || bestScore === 0) {
       return {
-        text: "I don't have verified information about that in Gourav's portfolio. You can email him directly at gouravmotwani961@gmail.com.",
+        text: "I only answer from verified facts in Gourav's portfolio. Try asking about his projects (Abhedya-Chakra, OmniRecall, ContractGuard, ULTRON), skills, education, hackathons, resume, or contact details.",
         source: "Strict Grounding Policy",
       };
     }
