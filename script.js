@@ -58,9 +58,9 @@ const PROJECTS = [
       built:
         "An offline RAG assistant running local ONNX embeddings and a small Qwen2.5 model on CPU, reducing retrieval latency from 397 ms to 16.7 ms median on CPU with dynamic token padding.",
       evidence:
-        "Measured on local CPU inference comparing fixed-length padding (397 ms) vs. dynamic token padding (16.7 ms median), with socket-level tests confirming zero outbound network egress.",
+        "Measured on local CPU inference comparing fixed-length padding (397 ms) vs. dynamic token padding (16.7 ms median), with socket-level tests verifying local-only execution on the tested code paths.",
       decisions:
-        "Replaced fixed-length padding with dynamic token padding for CPU inference and verified zero outbound network calls using socket-level checks.",
+        "Replaced fixed-length padding with dynamic token padding for CPU inference and added socket-level tests for local-only execution on tested paths.",
       limitations:
         "Small 0.5B quantized models have limited reasoning depth compared to large cloud models and rely on clean chunk retrieval.",
     },
@@ -1248,9 +1248,9 @@ function initPortfolioAssistant() {
     })),
     {
       source: "About & Education",
-      keywords: "about education college svvv dhar live location dhar madhya pradesh btech cgpa tutor math science 25%",
+      keywords: "about education college svvv dhar live location dhar madhya pradesh btech cgpa tutor math science internship",
       answer:
-        "Gourav Motwani is a B.Tech CS student at SVVV (2024–2028) from Dhar, Madhya Pradesh. He also tutors Mathematics and Science, helping students improve results by 25%.",
+        "Gourav Motwani is a Backend & On-Device AI developer (B.Tech CS at SVVV, 2024–2028) from Dhar, Madhya Pradesh, currently available for internships. He also tutors Mathematics and Science using concept-based problem sets.",
     },
     {
       source: "Certifications & Hackathons",
