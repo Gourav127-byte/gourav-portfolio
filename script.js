@@ -1853,10 +1853,78 @@ function initInteractiveTerminal() {
   });
 }
 
+function initHoloGreeting() {
+  const widget = document.getElementById("holo-greeting");
+  const tagEl = document.getElementById("holo-time-tag");
+  const textEl = document.getElementById("holo-text");
+  const speakBtn = document.getElementById("holo-speak");
+  const closeBtn = document.getElementById("holo-close");
+  if (!widget || !tagEl || !textEl) return;
+
+  const h = new Date().getHours();
+  let tag = "EVENING · HOLOGRAM";
+  let greeting = "Good Evening! Welcome to Gourav's portfolio.";
+  if (h >= 5 && h < 12) {
+    tag = "MORNING · HOLOGRAM";
+    greeting = "Good Morning! Welcome to Gourav's portfolio.";
+  } else if (h >= 12 && h < 17) {
+    tag = "AFTERNOON · HOLOGRAM";
+    greeting = "Good Afternoon! Welcome to Gourav's portfolio.";
+  } else if (h >= 21 || h < 5) {
+    tag = "NIGHT · HOLOGRAM";
+    greeting = "Good Evening! Exploring Gourav's portfolio tonight?";
+  }
+
+  tagEl.textContent = tag;
+  textEl.textContent = greeting;
+
+  let dismissed = false;
+  let spokenOnce = false;
+
+  function speakGreeting(force = false) {
+    if (dismissed || !("speechSynthesis" in window)) return;
+    if (spokenOnce && !force) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(greeting);
+      u.rate = 1.02;
+      u.pitch = 1.02;
+      u.onstart = () => {
+        spokenOnce = true;
+      };
+      window.speechSynthesis.speak(u);
+    } catch {
+      // ignore browser speech errors
+    }
+  }
+
+  // Try greeting speech on load; if blocked by browser autoplay, speak on first interaction
+  speakGreeting(false);
+  const unlock = () => {
+    if (!spokenOnce && !dismissed) speakGreeting(false);
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+  };
+  window.addEventListener("pointerdown", unlock, { once: true });
+  window.addEventListener("keydown", unlock, { once: true });
+
+  speakBtn?.addEventListener("click", () => speakGreeting(true));
+  closeBtn?.addEventListener("click", () => {
+    dismissed = true;
+    widget.hidden = true;
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // ignore
+    }
+  });
+}
+
 /* ==========================================================================
    Initialize Everything
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  initHoloGreeting();
   initProjectsSection();
   initGitHubPulse();
   initScrollExperience();
