@@ -1,10 +1,22 @@
 /* ==========================================================================
    Backend API Configuration
-   Set to the deployed FastAPI URL when live; empty string falls back to
-   showing the direct email address.
-   Note: CSP connect-src in index.html must include the backend URL once deployed.
+   Reads optional <meta name="api-base"> or window.PORTFOLIO_API_BASE; uses
+   local FastAPI on localhost/127.0.0.1, or falls back to pre-filled email
+   drafts on static hosting when empty.
    ========================================================================== */
-const API_BASE = "";
+const API_BASE = (() => {
+  if (typeof window !== "undefined" && typeof window.PORTFOLIO_API_BASE === "string") {
+    return window.PORTFOLIO_API_BASE.trim().replace(/\/+$/, "");
+  }
+  if (typeof document !== "undefined") {
+    const meta = document.querySelector('meta[name="api-base"]')?.getAttribute("content");
+    if (meta && meta.trim()) return meta.trim().replace(/\/+$/, "");
+  }
+  if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname)) {
+    return "http://127.0.0.1:8000";
+  }
+  return "";
+})();
 
 /* ==========================================================================
    Project Data (Single Array at Top)
@@ -511,7 +523,10 @@ function initProjectsSection() {
     if (modalTech) {
       modalTech.innerHTML = p.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("");
     }
-    if (modalGithub) modalGithub.href = p.github;
+    if (modalGithub) {
+      modalGithub.href = p.github;
+      modalGithub.textContent = p.repoSlug ? "View Code on GitHub ↗" : "View GitHub Profile ↗";
+    }
 
     modal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -580,7 +595,7 @@ function initProjectsSection() {
             ${p.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
           </div>
           <a href="${safeUrl(p.github)}" target="_blank" rel="noopener noreferrer" class="github-btn">
-            Code ↗
+            ${p.repoSlug ? "Code ↗" : "GitHub Profile ↗"}
           </a>
         </div>
       </article>
@@ -1217,6 +1232,21 @@ function initCursorTrail() {
 /* ==========================================================================
    8B. Contact Form Submission (FastAPI Backend with Offline Fallback)
    ========================================================================== */
+function buildMailtoFallback(name, email, message) {
+  const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+  return `mailto:gouravmotwani961@gmail.com?subject=${subject}&body=${body}`;
+}
+
+function showContactFallback(statusEl, name, email, message) {
+  statusEl.textContent = "Direct form API is offline on static hosting — ";
+  const link = document.createElement("a");
+  link.href = buildMailtoFallback(name, email, message);
+  link.textContent = "Open Pre-filled Email Draft ↗";
+  link.className = "contact-fallback-link";
+  statusEl.appendChild(link);
+}
+
 function initContactForm() {
   const form = document.getElementById("contact-form");
   const statusEl = document.getElementById("contact-status");
@@ -1235,7 +1265,7 @@ function initContactForm() {
     }
 
     if (!API_BASE) {
-      statusEl.textContent = "Backend offline — please email gouravmotwani961@gmail.com directly.";
+      showContactFallback(statusEl, name, email, message);
       return;
     }
 
@@ -1255,7 +1285,7 @@ function initContactForm() {
         statusEl.textContent = err.detail || "Could not send message right now.";
       }
     } catch {
-      statusEl.textContent = "Backend offline — please email gouravmotwani961@gmail.com directly.";
+      showContactFallback(statusEl, name, email, message);
     }
   });
 }
