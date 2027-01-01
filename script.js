@@ -58,9 +58,9 @@ const PROJECTS = [
       built:
         "An offline RAG assistant running local ONNX embeddings and a small Qwen2.5 model on CPU, reducing retrieval latency from 397 ms to 16.7 ms median on CPU with dynamic token padding.",
       evidence:
-        "Measured on local CPU inference comparing fixed-length padding (397 ms) vs. dynamic token padding (16.7 ms median), with socket-level tests confirming zero outbound network egress.",
+        "Measured on local CPU inference comparing fixed-length padding (397 ms) vs. dynamic token padding (16.7 ms median), with socket-level tests verifying local-only execution on the tested code paths.",
       decisions:
-        "Replaced fixed-length padding with dynamic token padding for CPU inference and verified zero outbound network calls using socket-level checks.",
+        "Replaced fixed-length padding with dynamic token padding for CPU inference and added socket-level tests for local-only execution on tested paths.",
       limitations:
         "Small 0.5B quantized models have limited reasoning depth compared to large cloud models and rely on clean chunk retrieval.",
     },
@@ -95,6 +95,35 @@ const PROJECTS = [
     tech: ["Python", "AST Diffing", "REST APIs", "JSON Schema", "Pytest"],
     github: "https://github.com/Gourav127-byte/contractguard",
     gradient: "linear-gradient(135deg, rgba(19,78,74,0.45), rgba(251,191,36,0.35)), url('assets/journey.webp') center/cover",
+  },
+  {
+    title: "ULTRON (JARVIS 2.0)",
+    category: "AI & RAG",
+    repoSlug: null,
+    description:
+      "Python-first autonomous desktop AI agent with 83 guarded tools, deterministic SafetyGate + HexaRex policy engine, and Gemini Live / Ollama support.",
+    details: {
+      problem:
+        "Desktop AI agents with tool-calling access can hallucinate destructive actions, leak credentials, or bypass permission checks on local machines.",
+      architecture: [
+        "Gemini Live / Local Ollama",
+        "UniversalWorkEngine",
+        "SafetyGate + HexaRex",
+        "60s BoundApprovalStore",
+        "83 Guarded Tools & SQLite Audit",
+      ],
+      built:
+        "A Python-first multimodal desktop agent featuring 83 tools, single-use 60s bound human approvals, Win32 click-through screen overlay & global hotkeys, and a tamper-evident SHA-256 SQLite audit chain.",
+      evidence:
+        "Verified across 173 automated pytest/unittest cases including adversarial security stress tests for approval bypass, path traversal, prompt injection, and secret redaction.",
+      decisions:
+        "Separated advisory policy evaluation (HexaRex) from authoritative execution gating (SafetyGate + BoundApprovalStore) so no model output can self-approve side effects.",
+      limitations:
+        "Desktop overlay, global hotkeys, and Win32 window controls target Windows 11 environments; cross-platform Linux/macOS support is partial.",
+    },
+    tech: ["Python", "Gemini Live", "Ollama", "SQLite", "Win32 API", "Pytest"],
+    github: "https://github.com/Gourav127-byte",
+    gradient: "linear-gradient(135deg, rgba(6,78,59,0.48), rgba(14,165,233,0.42)), url('assets/hero.webp') center/cover",
   },
   {
     title: "Lumina",
@@ -536,22 +565,48 @@ function initProjectsSection() {
       .map(
         ({ p, idx }) => `
       <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for ${escapeHtml(p.title)}" data-project-index="${idx}">
-        <div class="project-cover" style="background: ${p.gradient};"></div>
+        <div class="project-cover" data-bg="${escapeHtml(p.gradient)}"></div>
         <div class="project-body">
           <h3 class="project-title">${escapeHtml(p.title)}</h3>
-          <p class="project-desc">${escapeHtml(p.description)}</p>
+          ${p.details && p.details.problem && p.details.built && p.details.evidence
+            ? `<ul class="project-structured">
+                <li><strong>Problem:</strong> ${escapeHtml(p.details.problem)}</li>
+                <li><strong>My Work:</strong> ${escapeHtml(p.details.built)}</li>
+                <li><strong>Result:</strong> ${escapeHtml(p.details.evidence)}</li>
+              </ul>`
+            : `<p class="project-desc">${escapeHtml(p.description)}</p>`}
           ${p.liveMeta ? `<div class="live-meta-badge">GitHub Live · ★ ${Number(p.liveMeta.stars) || 0} · ${escapeHtml(p.liveMeta.language)} · ${escapeHtml(p.liveMeta.updated)}</div>` : ""}
           <div class="project-tags">
             ${p.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
           </div>
           <a href="${safeUrl(p.github)}" target="_blank" rel="noopener noreferrer" class="github-btn">
-            View on GitHub ↗
+            Code ↗
           </a>
         </div>
       </article>
     `
       )
       .join("");
+
+    const covers = grid.querySelectorAll(".project-cover[data-bg]");
+    if ("IntersectionObserver" in window) {
+      const bgObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            if (el.dataset.bg) el.style.background = el.dataset.bg;
+            obs.unobserve(el);
+          });
+        },
+        { rootMargin: "200px" }
+      );
+      covers.forEach((el) => bgObserver.observe(el));
+    } else {
+      covers.forEach((el) => {
+        if (el.dataset.bg) el.style.background = el.dataset.bg;
+      });
+    }
 
     grid.querySelectorAll(".project-card").forEach((card) => {
       const idx = Number(card.dataset.projectIndex);
@@ -895,15 +950,19 @@ function initHeroStarfield() {
       ctx.fillStyle = `rgba(255, 244, 214, ${alpha.toFixed(2)})`;
       ctx.fill();
     }
-    if (!prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    if (!prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
   }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true;
-      if (inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+      if (inView && !rafId && !prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
     }).observe(canvas);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+  });
 
   window.addEventListener("resize", resize);
   resize();
@@ -962,14 +1021,18 @@ function initPetalsCanvas() {
       ctx.fill();
       ctx.restore();
     }
-    if (!prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    if (!prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
   }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? false;
-      if (inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+      if (inView && !rafId && !prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
     }).observe(canvas);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    });
   } else {
     inView = true;
   }
@@ -1211,35 +1274,50 @@ function initPortfolioAssistant() {
 
   if (!fab || !drawer || !messagesEl || !form || !input) return;
 
+  const projectSummaryList = PROJECTS.map(
+    (p, i) => `${i + 1}. ${p.title} (${p.category}) — ${p.description}`
+  ).join("\n");
+
   const knowledgeBase = [
+    {
+      source: "Overview & Projects",
+      keywords: "projects project work built portfolio overview summary list all apps tools software",
+      answer: `Gourav has built ${PROJECTS.length} core projects:\n${projectSummaryList}\n\nAsk about any project by name (e.g., "OmniRecall", "Abhedya-Chakra", "ContractGuard") for Problem, Architecture, Verified Result, and GitHub link.`,
+    },
     ...PROJECTS.map((p) => ({
       source: `Project: ${p.title}`,
-      keywords: `${p.title} ${p.category} ${p.description} ${p.details.problem} ${p.details.built} ${p.tech.join(" ")}`.toLowerCase(),
-      answer: `${p.title} (${p.category}): ${p.details.built}`,
+      keywords: `${p.title} ${p.category} ${p.description} ${p.details.problem} ${p.details.built} ${p.details.evidence} ${p.details.decisions} ${p.tech.join(" ")}`.toLowerCase(),
+      answer: `${p.title} (${p.category})\n• Problem: ${p.details.problem}\n• Built: ${p.details.built}\n• Verified Result: ${p.details.evidence}\n• Stack: ${p.tech.join(", ")}\n• Code: ${p.github}`,
     })),
     {
-      source: "About & Education",
-      keywords: "about education college svvv dhar live location dhar madhya pradesh btech cgpa tutor math science 25%",
+      source: "About, Education & Internship",
+      keywords: "about who candidate profile bio background summary person developer engineer student gourav motwani education college svvv indore dhar madhya pradesh btech cgpa 7.1 internship intern available availability hire role",
       answer:
-        "Gourav Motwani is a B.Tech CS student at SVVV (2024–2028) from Dhar, Madhya Pradesh. He also tutors Mathematics and Science, helping students improve results by 25%.",
+        "Candidate Profile — Gourav Motwani:\n• Role: Backend & On-Device AI Developer (Available for Internships)\n• Education: B.Tech in Computer Science & Engineering, SVVV Indore (2024–2028, CGPA: 7.1)\n• Location: Dhar, Madhya Pradesh\n• Core Focus: FastAPI backends, vectorized DuckDB pipelines, local ONNX/LLM RAG systems, and schema-diffing CI tools\n• Resume: https://gourav-motwani.netlify.app/resume.pdf\n• Contact: gouravmotwani961@gmail.com | +91-8770750738",
+    },
+    {
+      source: "Experience & Tutoring",
+      keywords: "experience work freelance academic tutor teaching mathematics science problem sets assessments",
+      answer:
+        "Freelance Academic Tutor (Aug 2024 – Present, Indore): Teaches Mathematics and Science to secondary school students using concept-based structured frameworks, and designs concept-based problem sets and assessments to track student progress.",
     },
     {
       source: "Certifications & Hackathons",
-      keywords: "certifications hackathons void hacks team cid snapdragon ai lab micro1 nptel dbms deloitte forage nestgen",
+      keywords: "certifications certificates hackathons achievements void hacks team cid snapdragon ai lab micro1 agentic nptel dbms deloitte forage",
       answer:
-        "His verified certifications & hackathons include Void Hacks 8.0 (Team CID), Snapdragon AI Lab Build & Present Challenge 2026, micro1 Agentic Workflows Hackathon, NPTEL DBMS, and Deloitte Technology Job Simulation (Forage).",
+        "Certifications & Hackathons:\n• Void Hacks() 8.0 — Cybersecurity Domain (Team CID): Built Operation Abhedya-Chakra.\n• Snapdragon AI Lab Build & Present Challenge 2026: On-device edge AI participant (OmniRecall).\n• micro1 Agentic Workflows Hackathon: Evaluated agentic workflows with reproducible baselines.\n• NPTEL Certification — Database Management Systems (DBMS).\n• Deloitte Technology Job Simulation (Forage, Aug 2026).",
     },
     {
       source: "Skills & Tech Stack",
-      keywords: "skills languages python c++ java javascript sql fastapi nodejs express duckdb chromadb mysql mongodb sqlite docker git",
+      keywords: "skills tech stack languages python c++ java javascript sql fastapi uvicorn node nodejs express duckdb parquet chromadb mysql mongodb sqlite onnx huggingface qwen scikit-learn docker git",
       answer:
-        "His core stack includes Python, C++, Java, JavaScript, SQL, FastAPI, Node.js, Express.js, DuckDB, ChromaDB, MySQL, MongoDB, SQLite, Docker, and Git.",
+        "Technical Stack:\n• Languages: Python, C++, Java, JavaScript (ES6+), SQL\n• Backend & Systems: FastAPI, Uvicorn, RESTful APIs, Node.js, Express.js\n• Databases & OLAP: DuckDB, Apache Parquet, ChromaDB, MySQL, MongoDB, SQLite\n• AI & Retrieval: On-Device Local RAG, LLM Guardrails, Isolation Forest, ONNX Runtime, HuggingFace, Scikit-Learn, Qwen2.5\n• Tools: Git, GitHub, Docker, Postman, Vite, Pytest",
     },
     {
-      source: "Contact & Links",
-      keywords: "contact email github linkedin resume hire",
+      source: "Contact, Resume & Links",
+      keywords: "contact email phone call number mobile github linkedin resume pdf portfolio link reach hire",
       answer:
-        "You can reach Gourav at gouravmotwani961@gmail.com, on GitHub (github.com/Gourav127-byte), or on LinkedIn (linkedin.com/in/gourav-motwani-77a95a245).",
+        "Contact & Links:\n• Email: gouravmotwani961@gmail.com\n• Phone: +91-8770750738\n• Portfolio: https://gourav-motwani.netlify.app\n• Resume PDF: https://gourav-motwani.netlify.app/resume.pdf\n• GitHub: https://github.com/Gourav127-byte\n• LinkedIn: https://linkedin.com/in/gourav-motwani-77a95a245",
     },
   ];
 
@@ -1247,18 +1325,26 @@ function initPortfolioAssistant() {
     "what", "are", "is", "the", "and", "or", "his", "her", "for", "you", "can",
     "give", "more", "tell", "me", "about", "has", "have", "he", "she", "built",
     "build", "with", "this", "that", "from", "into", "detail", "details", "does", "did",
+    "ka", "ke", "ki", "ko", "kya", "hai", "hain", "batao", "bata", "dikhao",
   ]);
 
   let lastEntry = null;
 
   function retrieveAnswer(query) {
-    const rawTokens = query
-      .toLowerCase()
+    const clean = query.trim().toLowerCase();
+    if (/^(hi|hello|hey|namaste|yo|help|start)\b[!.?]*$/i.test(clean)) {
+      return {
+        text: "Hi! I'm JARVIS, Gourav's portfolio assistant. Ask me about:\n• Projects (Abhedya-Chakra, OmniRecall, ContractGuard, ULTRON, Lumina, LockIn)\n• Skills & Tech Stack\n• Education, Experience & Hackathons\n• Resume PDF or Contact details\n• Or say \"open OmniRecall\" / \"open sorting lab\" to navigate!",
+        source: "JARVIS Assistant",
+      };
+    }
+
+    const rawTokens = clean
       .replace(/[^a-z0-9+.\s-]/g, " ")
       .split(/\s+/)
       .filter((w) => w.length >= 2 && !stopWords.has(w));
 
-    if (rawTokens.length === 0 && lastEntry && /detail|more|explain/i.test(query)) {
+    if (rawTokens.length === 0 && lastEntry && /detail|more|explain|aur/i.test(clean)) {
       return { text: lastEntry.answer, source: lastEntry.source };
     }
 
@@ -1266,12 +1352,18 @@ function initPortfolioAssistant() {
     let bestScore = 0;
 
     for (const entry of knowledgeBase) {
-      const words = new Set(entry.keywords.replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/));
+      const kwList = entry.keywords.replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/).filter(Boolean);
+      const words = new Set(kwList);
       const titleWords = new Set(entry.source.toLowerCase().replace(/[^a-z0-9+.\s-]/g, " ").split(/\s+/));
       let score = 0;
       for (const t of rawTokens) {
-        if (titleWords.has(t)) score += 3;
-        else if (words.has(t)) score += 1;
+        if (titleWords.has(t)) {
+          score += 4;
+        } else if (words.has(t)) {
+          score += 2;
+        } else if (t.length >= 4 && kwList.some((kw) => kw.length >= 4 && (kw.startsWith(t) || t.startsWith(kw)))) {
+          score += 1;
+        }
       }
       if (score > bestScore) {
         bestScore = score;
@@ -1281,7 +1373,7 @@ function initPortfolioAssistant() {
 
     if (!best || bestScore === 0) {
       return {
-        text: "I don't have verified information about that in Gourav's portfolio. You can email him directly at gouravmotwani961@gmail.com.",
+        text: "I only answer from verified facts in Gourav's portfolio. Try asking about his projects (Abhedya-Chakra, OmniRecall, ContractGuard, ULTRON), skills, education, hackathons, resume, or contact details.",
         source: "Strict Grounding Policy",
       };
     }
@@ -1323,12 +1415,126 @@ function initPortfolioAssistant() {
     }
   });
 
+  function speakReply(text) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text || "").slice(0, 260));
+      u.rate = 1.04;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // ignore speech errors
+    }
+  }
+
+  function executeSiteAction(rawQuery) {
+    const q = rawQuery.toLowerCase();
+    const wantsOpen = /\b(open|show|view|launch|run|go|jump|scroll|khol|dikhao|batao)\b/.test(q);
+
+    // 1. Engineering Lab tabs
+    const labMap = [
+      ["sorting", /\bsort(ing)?\b/],
+      ["bsearch", /\bbinary\s*search\b|\bbsearch\b/],
+      ["cpu", /\bcpu\b|\bscheduling\b|\bgantt\b/],
+      ["cache", /\blru\b|\bcache\b/],
+    ];
+    for (const [tabId, rx] of labMap) {
+      if (rx.test(q)) {
+        document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" });
+        document.querySelector(`.lab-tab[data-lab-tab="${tabId}"]`)?.click();
+        return { text: `Opened the ${tabId.toUpperCase()} Engineering Lab visualizer.`, source: "JARVIS Site Control" };
+      }
+    }
+
+    // 2. Open specific project modal
+    const projectAliases = [
+      ["Operation Abhedya-Chakra", /\babhedya\b|\bchakra\b|\bduckdb\b|\bforensic\b/],
+      ["OmniRecall", /\bomnirecall\b|\bonnx\b/],
+      ["ContractGuard", /\bcontractguard\b|\bschema\b/],
+      ["ULTRON (JARVIS 2.0)", /\bultron\b|\bjarvis\b/],
+      ["Lumina", /\blumina\b/],
+      ["LockIn", /\blockin\b|\bextension\b/],
+    ];
+    for (const [ptitle, rx] of projectAliases) {
+      if (rx.test(q)) {
+        const idx = PROJECTS.findIndex((p) => p.title === ptitle);
+        if (idx >= 0) {
+          const p = PROJECTS[idx];
+          if (wantsOpen) {
+            document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+            openProjectModal(idx);
+            return { text: `Opened ${p.title} (${p.category}): ${p.details.built}`, source: `JARVIS Site Control · ${p.title}` };
+          }
+        }
+      }
+    }
+
+    // 3. Section navigation & tools
+    const sections = ["hero", "about", "projects", "journey", "lab", "skills", "contact"];
+    for (const sec of sections) {
+      if (wantsOpen && new RegExp(`\\b${sec}\\b`).test(q)) {
+        document.getElementById(sec)?.scrollIntoView({ behavior: "smooth" });
+        return { text: `Scrolled to the ${sec} section.`, source: "JARVIS Site Control" };
+      }
+    }
+    if (/\bterminal\b/.test(q)) {
+      document.getElementById("term-trigger")?.click();
+      return { text: "Opened the interactive developer terminal.", source: "JARVIS Site Control" };
+    }
+    if (/\bresume\b|\bcv\b/.test(q) && wantsOpen) {
+      const a = document.createElement("a");
+      a.href = "resume.pdf";
+      a.download = "Gourav_Motwani_Resume.pdf";
+      a.click();
+      return { text: "Started downloading Gourav's resume PDF.", source: "JARVIS Site Control" };
+    }
+    return null;
+  }
+
+  let voiceEnabled = false;
+  const voiceToggleBtn = document.getElementById("assistant-voice-toggle");
+  const micBtn = document.getElementById("assistant-mic");
+  voiceToggleBtn?.addEventListener("click", () => {
+    voiceEnabled = !voiceEnabled;
+    voiceToggleBtn.textContent = voiceEnabled ? "Voice: ON" : "Voice: OFF";
+    voiceToggleBtn.setAttribute("aria-pressed", String(voiceEnabled));
+    if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  });
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn) {
+    if (!SpeechRec) {
+      micBtn.hidden = true;
+    } else {
+      micBtn.addEventListener("click", () => {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = "en-IN";
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          micBtn.classList.add("listening");
+          rec.onresult = (ev) => {
+            const spoken = ev.results?.[0]?.[0]?.transcript || "";
+            if (spoken) handleQuestion(spoken);
+          };
+          rec.onerror = () => appendMsg("Mic unavailable or permission denied — type your command below.", "bot");
+          rec.onend = () => micBtn.classList.remove("listening");
+          rec.start();
+        } catch {
+          micBtn.classList.remove("listening");
+        }
+      });
+    }
+  }
+
   function handleQuestion(q) {
     const clean = q.trim();
     if (!clean) return;
     appendMsg(clean, "user");
-    const res = retrieveAnswer(clean);
+    const actionRes = executeSiteAction(clean);
+    const res = actionRes || retrieveAnswer(clean);
     appendMsg(res.text, "bot", res.source);
+    speakReply(res.text);
   }
 
   form.addEventListener("submit", (e) => {
@@ -1647,10 +1853,78 @@ function initInteractiveTerminal() {
   });
 }
 
+function initHoloGreeting() {
+  const widget = document.getElementById("holo-greeting");
+  const tagEl = document.getElementById("holo-time-tag");
+  const textEl = document.getElementById("holo-text");
+  const speakBtn = document.getElementById("holo-speak");
+  const closeBtn = document.getElementById("holo-close");
+  if (!widget || !tagEl || !textEl) return;
+
+  const h = new Date().getHours();
+  let tag = "EVENING · HOLOGRAM";
+  let greeting = "Good Evening! Welcome to Gourav's portfolio.";
+  if (h >= 5 && h < 12) {
+    tag = "MORNING · HOLOGRAM";
+    greeting = "Good Morning! Welcome to Gourav's portfolio.";
+  } else if (h >= 12 && h < 17) {
+    tag = "AFTERNOON · HOLOGRAM";
+    greeting = "Good Afternoon! Welcome to Gourav's portfolio.";
+  } else if (h >= 21 || h < 5) {
+    tag = "NIGHT · HOLOGRAM";
+    greeting = "Good Evening! Exploring Gourav's portfolio tonight?";
+  }
+
+  tagEl.textContent = tag;
+  textEl.textContent = greeting;
+
+  let dismissed = false;
+  let spokenOnce = false;
+
+  function speakGreeting(force = false) {
+    if (dismissed || !("speechSynthesis" in window)) return;
+    if (spokenOnce && !force) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(greeting);
+      u.rate = 1.02;
+      u.pitch = 1.02;
+      u.onstart = () => {
+        spokenOnce = true;
+      };
+      window.speechSynthesis.speak(u);
+    } catch {
+      // ignore browser speech errors
+    }
+  }
+
+  // Try greeting speech on load; if blocked by browser autoplay, speak on first interaction
+  speakGreeting(false);
+  const unlock = () => {
+    if (!spokenOnce && !dismissed) speakGreeting(false);
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+  };
+  window.addEventListener("pointerdown", unlock, { once: true });
+  window.addEventListener("keydown", unlock, { once: true });
+
+  speakBtn?.addEventListener("click", () => speakGreeting(true));
+  closeBtn?.addEventListener("click", () => {
+    dismissed = true;
+    widget.hidden = true;
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // ignore
+    }
+  });
+}
+
 /* ==========================================================================
    Initialize Everything
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  initHoloGreeting();
   initProjectsSection();
   initGitHubPulse();
   initScrollExperience();

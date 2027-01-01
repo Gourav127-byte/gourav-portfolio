@@ -50,6 +50,14 @@ a {
   border-radius: 4px;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1.15rem;
+}
+
 /* ---------- Cinematic Twilight Sky Opening Shot ---------- */
 .loader {
   position: fixed;
@@ -979,6 +987,23 @@ a {
   animation: cardFadeIn 0.35s ease forwards;
 }
 
+.project-structured {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.project-structured strong {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
 @keyframes cardFadeIn {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1731,6 +1756,141 @@ a {
   }
 }
 
+/* ---------- Mini Hologram Time-of-Day Greeting ---------- */
+.holo-greeting {
+  position: fixed;
+  left: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(330px, calc(100vw - 2rem));
+  padding: 0.65rem 0.85rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(10, 16, 40, 0.88), rgba(22, 16, 46, 0.86));
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(56, 189, 248, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.holo-greeting[hidden] {
+  display: none;
+}
+
+.holo-greeting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(125, 211, 252, 0.04) 0px,
+    rgba(125, 211, 252, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.holo-orb {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.holo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(125, 211, 252, 0.75);
+  animation: holoSpin 7s linear infinite;
+}
+
+.holo-core {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 55%, rgba(233, 69, 96, 0.75) 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+  animation: holoPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes holoSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes holoPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.88; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.holo-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.holo-tag {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  text-transform: uppercase;
+}
+
+.holo-text {
+  margin: 0.12rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.holo-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.holo-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.holo-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(125, 211, 252, 0.55);
+}
+
+@media (max-width: 640px) {
+  .holo-greeting {
+    left: 0.75rem;
+    bottom: 4.5rem;
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-ring,
+  .holo-core {
+    animation: none;
+  }
+}
+
 /* ---------- Ask My Portfolio Assistant ---------- */
 .assistant-fab {
   position: fixed;
@@ -1777,6 +1937,24 @@ a {
 
 .assistant-header {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.assistant-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.assistant-mic {
+  padding: 0.45rem 0.65rem !important;
+  min-width: auto !important;
+}
+.assistant-mic.listening {
+  border-color: var(--accent-red) !important;
+  box-shadow: 0 0 12px rgba(233, 69, 96, 0.55);
+}
+  display: flex;
   align-items: flex-start;
   justify-content: space-between;
 }
@@ -1807,6 +1985,7 @@ a {
   border-radius: 12px;
   font-size: 0.84rem;
   line-height: 1.45;
+  white-space: pre-line;
 }
 
 .assistant-msg.bot {

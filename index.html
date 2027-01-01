@@ -31,50 +31,6 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Cinematic Twilight Sky Opening Shot -->
-  <div id="loader" class="loader">
-    <!-- Click-to-Enter Gate (unlocks Web Audio chime + full 5-scene montage) -->
-    <div id="loader-gate" class="loader-gate">
-      <div class="gate-ring" aria-hidden="true"></div>
-      <div class="gate-brand">GM<span class="brand-dot">.</span></div>
-      <p class="gate-tagline">Every Layer, <em>One Thread.</em></p>
-      <button id="loader-enter" class="cta-btn primary-btn gate-enter-btn" type="button">
-        <span>Enter Experience</span>
-        <span aria-hidden="true">✦</span>
-      </button>
-      <button id="loader-skip" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
-    </div>
-
-    <!-- 8-Second Site-Matched Twilight Montage (plays with piano chime on Enter) -->
-    <div id="loader-montage" class="loader-montage" hidden>
-      <div class="montage-cut montage-cut-1" aria-hidden="true"></div>
-      <div class="montage-cut montage-cut-2" aria-hidden="true"></div>
-      <div class="montage-cut montage-cut-3" aria-hidden="true"></div>
-      <div class="montage-cut montage-cut-4" aria-hidden="true"></div>
-      <div class="montage-cut montage-cut-5" aria-hidden="true"></div>
-      <div class="montage-cut montage-cut-6" aria-hidden="true"></div>
-      <canvas id="loader-canvas" class="loader-canvas" aria-hidden="true"></canvas>
-      <div class="loader-shockwave" aria-hidden="true"></div>
-      <div class="loader-flare" aria-hidden="true">
-        <span class="flare-beam flare-h"></span>
-        <span class="flare-beam flare-v"></span>
-      </div>
-      <div class="loader-flash" aria-hidden="true"></div>
-
-      <div class="loader-stage">
-        <svg class="loader-svg" viewBox="0 0 360 90" width="360" height="90" aria-hidden="true">
-          <path class="loader-thread" d="M 24 56 C 95 16, 138 78, 180 45 C 222 12, 265 74, 336 34" fill="none" stroke="#e94560" stroke-width="2.4" stroke-linecap="round" />
-          <circle class="loader-star-left" cx="24" cy="56" r="3" fill="#fda4af" />
-          <circle class="loader-star" cx="336" cy="34" r="4.2" fill="#ffd89b" />
-        </svg>
-        <div class="loader-brand">GM<span class="brand-dot">.</span></div>
-        <p class="loader-text">Every Layer, <em>One Thread.</em></p>
-        <p class="loader-sub">Gourav Motwani · Portfolio</p>
-      </div>
-      <button id="loader-skip-playing" class="loader-skip" type="button" aria-label="Skip opening animation">Skip ⏭</button>
-    </div>
-  </div>
-
   <!-- Soft Glowing Cursor Trail Canvas -->
   <canvas id="cursor-canvas" class="cursor-canvas" aria-hidden="true"></canvas>
 
@@ -161,9 +117,14 @@
       </svg>
 
       <div class="scene-content hero-content reveal">
-        <p class="eyebrow">Portfolio · Dhar, Madhya Pradesh</p>
-        <h1 class="hero-title">Every Layer, <em>One Thread.</em></h1>
-        <p class="hero-sub">Gourav Motwani <span class="sep">|</span> CS student &amp; builder</p>
+        <p class="eyebrow">Backend &amp; On-Device AI Developer · Available for Internships</p>
+        <h1 class="hero-title">Gourav <em>Motwani</em></h1>
+        <p class="hero-sub">Building FastAPI backends, vectorized DuckDB pipelines &amp; local ONNX/LLM systems <span class="sep">|</span> B.Tech CS (SVVV ’28)</p>
+        <div class="hero-actions">
+          <a href="#projects" class="cta-btn primary-btn">View Projects</a>
+          <a href="#lab" class="cta-btn ghost-btn">Engineering Lab</a>
+          <a href="resume.pdf" download class="cta-btn accent-btn">Resume ↗</a>
+        </div>
         <a href="#about" class="cta-btn hero-cta">
           <span>Scroll to begin</span>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -192,7 +153,7 @@
             I'm a B.Tech Computer Science student at <strong>SVVV (2024–2028)</strong> from <strong>Dhar, Madhya Pradesh</strong>, learning by building practical systems—from local LLM engines and backend APIs that check LLM claims against the database to focused browser tools.
           </p>
           <p>
-            Outside of building software, I tutor Mathematics and Science, designing concept-first problem sets that have helped students improve their results by <strong>25%</strong>.
+            Outside of building software, I tutor Mathematics and Science, designing concept-based problem sets and assessments to track student progress.
           </p>
         </div>
 
@@ -258,7 +219,67 @@
           <button type="button" class="filter-chip" data-filter="Systems &amp; Backend" aria-pressed="false">Systems &amp; Backend</button>
           <button type="button" class="filter-chip" data-filter="Web &amp; Tools" aria-pressed="false">Web &amp; Tools</button>
         </div>
-        <div id="projects-grid" class="projects-grid"></div>
+        <div id="projects-grid" class="projects-grid">
+          <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for Operation Abhedya-Chakra" data-project-index="0">
+            <div class="project-cover" style="background: linear-gradient(135deg, rgba(30,27,75,0.45), rgba(190,18,60,0.45)), url('assets/projects.webp') center/cover;"></div>
+            <div class="project-body">
+              <h3 class="project-title">Operation Abhedya-Chakra</h3>
+              <ul class="project-structured">
+                <li><strong>Problem:</strong> Financial log audits are slow, and raw LLMs can invent account IDs or amounts.</li>
+                <li><strong>My Work:</strong> Built a FastAPI + vectorized DuckDB engine with Isolation Forest anomaly detection and DB claim verification.</li>
+                <li><strong>Result:</strong> Queries 2,000,000+ synthetic transactions in &lt;165 ms and generates draft freeze notices checked against SQL.</li>
+              </ul>
+              <div class="project-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">FastAPI</span>
+                <span class="tech-tag">DuckDB</span>
+                <span class="tech-tag">Parquet</span>
+                <span class="tech-tag">Qwen2.5</span>
+              </div>
+              <a href="https://github.com/cidhackathon-art/Void-Hack" target="_blank" rel="noopener noreferrer" class="github-btn">Code ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for OmniRecall" data-project-index="1">
+            <div class="project-cover" style="background: linear-gradient(135deg, rgba(15,23,42,0.4), rgba(29,78,216,0.45)), url('assets/skills.webp') center/cover;"></div>
+            <div class="project-body">
+              <h3 class="project-title">OmniRecall</h3>
+              <ul class="project-structured">
+                <li><strong>Problem:</strong> Cloud AI assistants send private notes and documents over the network.</li>
+                <li><strong>My Work:</strong> Built an offline CPU RAG engine with BGE-Small ONNX embeddings, dynamic token padding, ChromaDB, and Qwen2.5-0.5B.</li>
+                <li><strong>Result:</strong> Cut median retrieval latency 24x (397 ms to 16.7 ms) with socket tests verifying local-only execution on tested paths.</li>
+              </ul>
+              <div class="project-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">ONNX Runtime</span>
+                <span class="tech-tag">ChromaDB</span>
+                <span class="tech-tag">HuggingFace</span>
+                <span class="tech-tag">Qwen2.5</span>
+              </div>
+              <a href="https://github.com/Gourav127-byte/OmniRecall" target="_blank" rel="noopener noreferrer" class="github-btn">Code ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for ContractGuard" data-project-index="2">
+            <div class="project-cover" style="background: linear-gradient(135deg, rgba(19,78,74,0.45), rgba(251,191,36,0.35)), url('assets/journey.webp') center/cover;"></div>
+            <div class="project-body">
+              <h3 class="project-title">ContractGuard</h3>
+              <ul class="project-structured">
+                <li><strong>Problem:</strong> Backend API schema edits can silently remove fields or break client apps in production.</li>
+                <li><strong>My Work:</strong> Built a deterministic Python AST/JSON schema-diffing engine flagging removed fields, nullability shifts, and type mutations.</li>
+                <li><strong>Result:</strong> Outputs strict SAFE / BREAKING verdicts with audit reports and automated pytest coverage.</li>
+              </ul>
+              <div class="project-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">AST Diffing</span>
+                <span class="tech-tag">REST APIs</span>
+                <span class="tech-tag">JSON Schema</span>
+                <span class="tech-tag">Pytest</span>
+              </div>
+              <a href="https://github.com/Gourav127-byte/contractguard" target="_blank" rel="noopener noreferrer" class="github-btn">Code ↗</a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -289,7 +310,7 @@
             <div class="station-card">
               <span class="station-meta">Aug 2024 – Present</span>
               <h3>Freelance Academic Tutor</h3>
-              <p>Mathematics &amp; Science instructor designing concept-first problem sets; boosted student test scores by 25%.</p>
+              <p>Mathematics &amp; Science instructor designing concept-based problem sets and assessments to track student progress.</p>
             </div>
           </li>
           <li class="station reveal">
@@ -550,6 +571,9 @@
           <a href="mailto:gouravmotwani961@gmail.com" class="cta-btn primary-btn">
             Email Me
           </a>
+          <a href="tel:+918770750738" class="cta-btn ghost-btn">
+            Call +91 87707 50738
+          </a>
           <a href="https://github.com/Gourav127-byte" target="_blank" rel="noopener noreferrer" class="cta-btn ghost-btn">
             GitHub
           </a>
@@ -616,31 +640,51 @@
     </div>
   </div>
 
-  <!-- Ask My Portfolio Assistant Widget -->
-  <button id="assistant-fab" class="assistant-fab" type="button" aria-label="Open portfolio assistant" aria-expanded="false" aria-controls="assistant-drawer">
-    <span aria-hidden="true">✦</span> Ask Portfolio
+  <!-- Mini Hologram Time-of-Day Greeting -->
+  <aside id="holo-greeting" class="holo-greeting" aria-live="polite" aria-label="Time-based greeting hologram">
+    <div class="holo-orb" aria-hidden="true">
+      <span class="holo-ring"></span>
+      <span class="holo-core"></span>
+    </div>
+    <div class="holo-body">
+      <span id="holo-time-tag" class="holo-tag">JARVIS HOLOGRAM</span>
+      <p id="holo-text" class="holo-text">Welcome to Gourav's portfolio.</p>
+    </div>
+    <div class="holo-actions">
+      <button id="holo-speak" class="holo-btn" type="button" aria-label="Speak greeting" title="Speak greeting">🔊</button>
+      <button id="holo-close" class="holo-btn" type="button" aria-label="Dismiss greeting" title="Dismiss">&times;</button>
+    </div>
+  </aside>
+
+  <!-- Ask My Portfolio / JARVIS Site-Control Assistant Widget -->
+  <button id="assistant-fab" class="assistant-fab" type="button" aria-label="Open JARVIS portfolio guide" aria-expanded="false" aria-controls="assistant-drawer">
+    <span aria-hidden="true">✦</span> Ask JARVIS
   </button>
 
-  <aside id="assistant-drawer" class="assistant-drawer glass-card" role="dialog" aria-label="Ask Gourav's Portfolio Assistant" hidden>
+  <aside id="assistant-drawer" class="assistant-drawer glass-card" role="dialog" aria-label="JARVIS Portfolio Guide" hidden>
     <div class="assistant-header">
       <div>
-        <span class="station-meta">Grounded Q&amp;A</span>
-        <h3>Ask My Portfolio</h3>
+        <span class="station-meta">JARVIS · Site Control &amp; Q&amp;A</span>
+        <h3>Portfolio Guide</h3>
       </div>
-      <button id="assistant-close" class="modal-close" type="button" aria-label="Close assistant">&times;</button>
+      <div class="assistant-head-actions">
+        <button id="assistant-voice-toggle" class="prompt-chip" type="button" aria-pressed="false" title="Toggle Voice Reply">Voice: OFF</button>
+        <button id="assistant-close" class="modal-close" type="button" aria-label="Close assistant">&times;</button>
+      </div>
     </div>
     <div id="assistant-messages" class="assistant-messages" aria-live="polite">
       <div class="assistant-msg bot">
-        Hi! Ask me about Gourav's projects, skills, education, or certifications. Answers are grounded strictly in his portfolio data.
+        Hi! I'm JARVIS (Portfolio Edition). Ask about Gourav's projects or tell me to control the site — e.g. "Open ULTRON", "Run Sorting Lab", or "Go to Skills".
       </div>
     </div>
-    <div class="assistant-prompts" aria-label="Suggested questions">
+    <div class="assistant-prompts" aria-label="Suggested commands and questions">
+      <button type="button" class="prompt-chip" data-q="Open ULTRON project">Open ULTRON</button>
+      <button type="button" class="prompt-chip" data-q="Run Sorting Lab">Sorting Lab</button>
       <button type="button" class="prompt-chip" data-q="Tell me about Operation Abhedya-Chakra">Abhedya-Chakra?</button>
-      <button type="button" class="prompt-chip" data-q="What AI or RAG projects has he built?">AI / RAG work?</button>
-      <button type="button" class="prompt-chip" data-q="What are his certifications and education?">Education &amp; Certs?</button>
     </div>
     <form id="assistant-form" class="assistant-form">
-      <input id="assistant-input" type="text" placeholder="Ask about projects, skills…" aria-label="Ask a question about Gourav's portfolio" required />
+      <button id="assistant-mic" type="button" class="cta-btn ghost-btn assistant-mic" title="Speak command" aria-label="Speak command">🎤</button>
+      <input id="assistant-input" type="text" placeholder="Ask or command (e.g. Open ULTRON)…" aria-label="Ask or command JARVIS" required />
       <button type="submit" class="cta-btn primary-btn assistant-send">Ask</button>
     </form>
   </aside>

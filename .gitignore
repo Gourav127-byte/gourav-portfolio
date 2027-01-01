@@ -6,10 +6,18 @@ __pycache__/
 .venv/
 venv/
 
-# Local SQLite database & environment files
+# Local SQLite database, keys & environment files
 *.db
 *.sqlite3
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.bak
+.netlify/
 
 # OS & editor junk
 .DS_Store
