@@ -1750,6 +1750,16 @@ a {
   color: var(--accent-gold);
 }
 
+.contact-fallback-link {
+  color: #ffffff;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.contact-fallback-link:hover {
+  color: var(--accent-rose);
+}
+
 @media (max-width: 640px) {
   .form-row {
     grid-template-columns: 1fr;
