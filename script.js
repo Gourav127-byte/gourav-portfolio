@@ -1291,9 +1291,9 @@ function initPortfolioAssistant() {
     })),
     {
       source: "About, Education & Internship",
-      keywords: "about who gourav motwani education college svvv indore dhar madhya pradesh btech cgpa 7.1 internship intern available hire backend on-device ai",
+      keywords: "about who candidate profile bio background summary person developer engineer student gourav motwani education college svvv indore dhar madhya pradesh btech cgpa 7.1 internship intern available availability hire role",
       answer:
-        "Gourav Motwani is a Backend & On-Device AI developer pursuing a B.Tech in Computer Science & Engineering at SVVV, Indore (2024–2028, CGPA: 7.1), from Dhar, Madhya Pradesh. He is currently available for Backend / AI Engineering internships.",
+        "Candidate Profile — Gourav Motwani:\n• Role: Backend & On-Device AI Developer (Available for Internships)\n• Education: B.Tech in Computer Science & Engineering, SVVV Indore (2024–2028, CGPA: 7.1)\n• Location: Dhar, Madhya Pradesh\n• Core Focus: FastAPI backends, vectorized DuckDB pipelines, local ONNX/LLM RAG systems, and schema-diffing CI tools\n• Resume: https://gourav-motwani.netlify.app/resume.pdf\n• Contact: gouravmotwani961@gmail.com | +91-8770750738",
     },
     {
       source: "Experience & Tutoring",
@@ -1361,7 +1361,7 @@ function initPortfolioAssistant() {
           score += 4;
         } else if (words.has(t)) {
           score += 2;
-        } else if (t.length >= 4 && kwList.some((kw) => kw.startsWith(t) || t.startsWith(kw))) {
+        } else if (t.length >= 4 && kwList.some((kw) => kw.length >= 4 && (kw.startsWith(t) || t.startsWith(kw)))) {
           score += 1;
         }
       }
