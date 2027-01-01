@@ -1,0 +1,25 @@
+# Python & pytest caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Local SQLite database, keys & environment files
+*.db
+*.sqlite3
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.bak
+.netlify/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
