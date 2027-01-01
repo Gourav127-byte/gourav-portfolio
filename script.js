@@ -565,7 +565,7 @@ function initProjectsSection() {
       .map(
         ({ p, idx }) => `
       <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for ${escapeHtml(p.title)}" data-project-index="${idx}">
-        <div class="project-cover" style="background: ${p.gradient};"></div>
+        <div class="project-cover" data-bg="${escapeHtml(p.gradient)}"></div>
         <div class="project-body">
           <h3 class="project-title">${escapeHtml(p.title)}</h3>
           ${p.details && p.details.problem && p.details.built && p.details.evidence
@@ -587,6 +587,26 @@ function initProjectsSection() {
     `
       )
       .join("");
+
+    const covers = grid.querySelectorAll(".project-cover[data-bg]");
+    if ("IntersectionObserver" in window) {
+      const bgObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            if (el.dataset.bg) el.style.background = el.dataset.bg;
+            obs.unobserve(el);
+          });
+        },
+        { rootMargin: "200px" }
+      );
+      covers.forEach((el) => bgObserver.observe(el));
+    } else {
+      covers.forEach((el) => {
+        if (el.dataset.bg) el.style.background = el.dataset.bg;
+      });
+    }
 
     grid.querySelectorAll(".project-card").forEach((card) => {
       const idx = Number(card.dataset.projectIndex);
@@ -930,15 +950,19 @@ function initHeroStarfield() {
       ctx.fillStyle = `rgba(255, 244, 214, ${alpha.toFixed(2)})`;
       ctx.fill();
     }
-    if (!prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    if (!prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
   }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true;
-      if (inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+      if (inView && !rafId && !prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
     }).observe(canvas);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+  });
 
   window.addEventListener("resize", resize);
   resize();
@@ -997,14 +1021,18 @@ function initPetalsCanvas() {
       ctx.fill();
       ctx.restore();
     }
-    if (!prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    if (!prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
   }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? false;
-      if (inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+      if (inView && !rafId && !prefersReducedMotion && !document.hidden) rafId = requestAnimationFrame(draw);
     }).observe(canvas);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && inView && !rafId && !prefersReducedMotion) rafId = requestAnimationFrame(draw);
+    });
   } else {
     inView = true;
   }
