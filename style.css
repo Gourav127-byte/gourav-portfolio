@@ -1944,7 +1944,11 @@ a {
 .assistant-head-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+.assistant-drawer .modal-close {
+  position: static;
+  flex-shrink: 0;
 }
 .assistant-mic {
   padding: 0.45rem 0.65rem !important;
@@ -1953,10 +1957,6 @@ a {
 .assistant-mic.listening {
   border-color: var(--accent-red) !important;
   box-shadow: 0 0 12px rgba(233, 69, 96, 0.55);
-}
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
 }
 
 .assistant-header h3 {
