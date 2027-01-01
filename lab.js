@@ -18,7 +18,7 @@
     const panels = document.querySelectorAll(".lab-panel");
     if (!tabs.length) return;
 
-    tabs.forEach((tab) => {
+    tabs.forEach((tab, idx) => {
       tab.addEventListener("click", () => {
         const target = tab.dataset.labTab;
         tabs.forEach((t) => {
@@ -31,6 +31,19 @@
           p.hidden = !show;
           p.classList.toggle("active", show);
         });
+      });
+
+      tab.addEventListener("keydown", (e) => {
+        let nextIdx = null;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabs.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          tabs[nextIdx].focus();
+          tabs[nextIdx].click();
+        }
       });
     });
   }

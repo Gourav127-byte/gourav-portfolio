@@ -615,7 +615,7 @@ function initProjectsSection() {
         openModal(idx, card);
       });
       card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && document.activeElement === card) {
+        if ((e.key === "Enter" || e.key === " ") && document.activeElement === card) {
           e.preventDefault();
           openModal(idx, card);
         }
@@ -1581,6 +1581,9 @@ function initCommandPalette() {
       tag: p.category,
       action: () => {
         document.getElementById("projects")?.scrollIntoView();
+        if (!document.querySelector(`.project-card[data-project-index="${idx}"]`)) {
+          document.querySelector('.filter-chip[data-filter="All"]')?.click();
+        }
         document.querySelector(`.project-card[data-project-index="${idx}"]`)?.click();
       },
     })),
