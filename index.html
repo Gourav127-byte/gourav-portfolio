@@ -219,7 +219,67 @@
           <button type="button" class="filter-chip" data-filter="Systems &amp; Backend" aria-pressed="false">Systems &amp; Backend</button>
           <button type="button" class="filter-chip" data-filter="Web &amp; Tools" aria-pressed="false">Web &amp; Tools</button>
         </div>
-        <div id="projects-grid" class="projects-grid"></div>
+        <div id="projects-grid" class="projects-grid">
+          <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for Operation Abhedya-Chakra" data-project-index="0">
+            <div class="project-cover" style="background: linear-gradient(135deg, rgba(30,27,75,0.45), rgba(190,18,60,0.45)), url('assets/projects.webp') center/cover;"></div>
+            <div class="project-body">
+              <h3 class="project-title">Operation Abhedya-Chakra</h3>
+              <ul class="project-structured">
+                <li><strong>Problem:</strong> Financial log audits are slow, and raw LLMs can invent account IDs or amounts.</li>
+                <li><strong>My Work:</strong> Built a FastAPI + vectorized DuckDB engine with Isolation Forest anomaly detection and DB claim verification.</li>
+                <li><strong>Result:</strong> Queries 2,000,000+ synthetic transactions in &lt;165 ms and generates draft freeze notices checked against SQL.</li>
+              </ul>
+              <div class="project-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">FastAPI</span>
+                <span class="tech-tag">DuckDB</span>
+                <span class="tech-tag">Parquet</span>
+                <span class="tech-tag">Qwen2.5</span>
+              </div>
+              <a href="https://github.com/cidhackathon-art/Void-Hack" target="_blank" rel="noopener noreferrer" class="github-btn">Code ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for OmniRecall" data-project-index="1">
+            <div class="project-cover" style="background: linear-gradient(135deg, rgba(15,23,42,0.4), rgba(29,78,216,0.45)), url('assets/skills.webp') center/cover;"></div>
+            <div class="project-body">
+              <h3 class="project-title">OmniRecall</h3>
+              <ul class="project-structured">
+                <li><strong>Problem:</strong> Cloud AI assistants send private notes and documents over the network.</li>
+                <li><strong>My Work:</strong> Built an offline CPU RAG engine with BGE-Small ONNX embeddings, dynamic token padding, ChromaDB, and Qwen2.5-0.5B.</li>
+                <li><strong>Result:</strong> Cut median retrieval latency 24x (397 ms to 16.7 ms) with socket tests verifying local-only execution on tested paths.</li>
+              </ul>
+              <div class="project-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">ONNX Runtime</span>
+                <span class="tech-tag">ChromaDB</span>
+                <span class="tech-tag">HuggingFace</span>
+                <span class="tech-tag">Qwen2.5</span>
+              </div>
+              <a href="https://github.com/Gourav127-byte/OmniRecall" target="_blank" rel="noopener noreferrer" class="github-btn">Code ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal in-view" tabindex="0" role="button" aria-label="View details for ContractGuard" data-project-index="2">
+            <div class="project-cover" style="background: linear-gradient(135deg, rgba(19,78,74,0.45), rgba(251,191,36,0.35)), url('assets/journey.webp') center/cover;"></div>
+            <div class="project-body">
+              <h3 class="project-title">ContractGuard</h3>
+              <ul class="project-structured">
+                <li><strong>Problem:</strong> Backend API schema edits can silently remove fields or break client apps in production.</li>
+                <li><strong>My Work:</strong> Built a deterministic Python AST/JSON schema-diffing engine flagging removed fields, nullability shifts, and type mutations.</li>
+                <li><strong>Result:</strong> Outputs strict SAFE / BREAKING verdicts with audit reports and automated pytest coverage.</li>
+              </ul>
+              <div class="project-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">AST Diffing</span>
+                <span class="tech-tag">REST APIs</span>
+                <span class="tech-tag">JSON Schema</span>
+                <span class="tech-tag">Pytest</span>
+              </div>
+              <a href="https://github.com/Gourav127-byte/contractguard" target="_blank" rel="noopener noreferrer" class="github-btn">Code ↗</a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 

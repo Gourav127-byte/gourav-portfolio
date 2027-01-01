@@ -568,13 +568,19 @@ function initProjectsSection() {
         <div class="project-cover" style="background: ${p.gradient};"></div>
         <div class="project-body">
           <h3 class="project-title">${escapeHtml(p.title)}</h3>
-          <p class="project-desc">${escapeHtml(p.description)}</p>
+          ${p.details && p.details.problem && p.details.built && p.details.evidence
+            ? `<ul class="project-structured">
+                <li><strong>Problem:</strong> ${escapeHtml(p.details.problem)}</li>
+                <li><strong>My Work:</strong> ${escapeHtml(p.details.built)}</li>
+                <li><strong>Result:</strong> ${escapeHtml(p.details.evidence)}</li>
+              </ul>`
+            : `<p class="project-desc">${escapeHtml(p.description)}</p>`}
           ${p.liveMeta ? `<div class="live-meta-badge">GitHub Live · ★ ${Number(p.liveMeta.stars) || 0} · ${escapeHtml(p.liveMeta.language)} · ${escapeHtml(p.liveMeta.updated)}</div>` : ""}
           <div class="project-tags">
             ${p.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
           </div>
           <a href="${safeUrl(p.github)}" target="_blank" rel="noopener noreferrer" class="github-btn">
-            View on GitHub ↗
+            Code ↗
           </a>
         </div>
       </article>

@@ -987,6 +987,23 @@ a {
   animation: cardFadeIn 0.35s ease forwards;
 }
 
+.project-structured {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.project-structured strong {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
 @keyframes cardFadeIn {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
