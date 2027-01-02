@@ -1323,7 +1323,7 @@ function initPortfolioAssistant() {
       source: "About, Education & Internship",
       keywords: "about who candidate profile bio background summary person developer engineer student gourav motwani education college svvv indore dhar madhya pradesh btech cgpa 7.1 internship intern available availability hire role",
       answer:
-        "Candidate Profile — Gourav Motwani:\n• Role: Backend & On-Device AI Developer (Available for Internships)\n• Education: B.Tech in Computer Science & Engineering, SVVV Indore (2024–2028, CGPA: 7.1)\n• Location: Dhar, Madhya Pradesh\n• Core Focus: FastAPI backends, vectorized DuckDB pipelines, local ONNX/LLM RAG systems, and schema-diffing CI tools\n• Resume: https://gourav-motwani.netlify.app/resume.pdf\n• Contact: gouravmotwani961@gmail.com | +91-8770750738",
+        "Candidate Profile — Gourav Motwani:\n• Role: Backend & On-Device AI Developer (Available for Internships)\n• Education: B.Tech in Computer Science & Engineering, SVVV Indore (2024–2028, CGPA: 7.1)\n• Location: Dhar, Madhya Pradesh\n• Core Focus: FastAPI backends, vectorized DuckDB pipelines, local ONNX/LLM RAG systems, and schema-diffing CI tools\n• Resume: https://gourav127-byte.github.io/gourav-portfolio/resume.pdf\n• Contact: gouravmotwani961@gmail.com | +91-8770750738",
     },
     {
       source: "Experience & Tutoring",
@@ -1347,7 +1347,7 @@ function initPortfolioAssistant() {
       source: "Contact, Resume & Links",
       keywords: "contact email phone call number mobile github linkedin resume pdf portfolio link reach hire",
       answer:
-        "Contact & Links:\n• Email: gouravmotwani961@gmail.com\n• Phone: +91-8770750738\n• Portfolio: https://gourav-motwani.netlify.app\n• Resume PDF: https://gourav-motwani.netlify.app/resume.pdf\n• GitHub: https://github.com/Gourav127-byte\n• LinkedIn: https://linkedin.com/in/gourav-motwani-77a95a245",
+        "Contact & Links:\n• Email: gouravmotwani961@gmail.com\n• Phone: +91-8770750738\n• Portfolio: https://gourav127-byte.github.io/gourav-portfolio/\n• Resume PDF: https://gourav127-byte.github.io/gourav-portfolio/resume.pdf\n• GitHub: https://github.com/Gourav127-byte\n• LinkedIn: https://linkedin.com/in/gourav-motwani-77a95a245",
     },
   ];
 
