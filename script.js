@@ -109,6 +109,35 @@ const PROJECTS = [
     gradient: "linear-gradient(135deg, rgba(19,78,74,0.45), rgba(251,191,36,0.35)), url('assets/journey.webp') center/cover",
   },
   {
+    title: "Matching Engine Bug Hunter",
+    category: "Systems & Backend",
+    repoSlug: "Gourav127-byte/matching-engine-bug-hunter",
+    description:
+      "C++17 price-time Limit Order Book verified against an independent Python oracle with ddmin failure shrinking and tail-latency benchmarks.",
+    details: {
+      problem:
+        "Off-by-one or queue-order bugs in matching engines can fill orders out of sequence or lose quantity, and hand-written unit tests miss rare sequences.",
+      architecture: [
+        "Seeded Generator / Strategies",
+        "C++17 Engine (std::map + std::list)",
+        "Python List Reference Oracle",
+        "Per-Op Comparator & Invariants",
+        "ddmin Failure Shrinker",
+      ],
+      built:
+        "A C++17 price-time Limit Order Book (O(1) cancel via unordered_map, signed input validation, strict JSON-lines CLI) tested differentially after every operation against a plain Python oracle, plus Zeller's ddmin shrinker and a planted LIFO mutant.",
+      evidence:
+        "Measured 672,676 ops/sec (p50: 900 ns, p99: 6.7 us, p99.9: 57.6 us) over 100k ops; 0 failures across 100k differential ops (3/n = 0.30% 95% bound); ddmin shrank a 33-op seed=1 LIFO failure to 3 ops.",
+      decisions:
+        "Chose std::map + std::list + unordered_map for iterator stability and exact correctness before allocator tuning, and kept a simple Python list oracle to avoid shared-bug blind spots.",
+      limitations:
+        "Single-node learning project supporting LIMIT and CANCEL only (MARKET, MODIFY, risk checks, and custom memory pools are out of scope for v1).",
+    },
+    tech: ["C++17", "Python", "Differential Testing", "ddmin", "Pytest"],
+    github: "https://github.com/Gourav127-byte/matching-engine-bug-hunter",
+    gradient: "linear-gradient(135deg, rgba(17,24,39,0.55), rgba(56,189,248,0.4)), url('assets/contact.webp') center/cover",
+  },
+  {
     title: "ULTRON (JARVIS 2.0)",
     category: "AI & RAG",
     repoSlug: null,
@@ -1481,6 +1510,7 @@ function initPortfolioAssistant() {
       ["Operation Abhedya-Chakra", /\babhedya\b|\bchakra\b|\bduckdb\b|\bforensic\b/],
       ["OmniRecall", /\bomnirecall\b|\bonnx\b/],
       ["ContractGuard", /\bcontractguard\b|\bschema\b/],
+      ["Matching Engine Bug Hunter", /\bmatching\b|\border\s*book\b|\bddmin\b|\bhft\b/],
       ["ULTRON (JARVIS 2.0)", /\bultron\b|\bjarvis\b/],
       ["Lumina", /\blumina\b/],
       ["LockIn", /\blockin\b|\bextension\b/],
